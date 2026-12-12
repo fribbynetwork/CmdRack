@@ -1,0 +1,434 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CmdRack</title>
+  <link rel="stylesheet" href="vendor/xterm.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Lock screen: until the vault is opened nothing is shown and nothing runs -->
+<div id="blocco">
+  <form id="blocco-form" autocomplete="off">
+    <div class="blocco-icona">🔒</div>
+    <h1 id="blocco-titolo">CmdRack</h1>
+    <p id="blocco-testo"></p>
+    <input id="b-password" type="password" autocomplete="off">
+    <input id="b-password2" type="password" data-i18n-ph="lock.pw2" autocomplete="off" hidden>
+    <input id="b-pin" type="password" data-i18n-ph="lock.pin" autocomplete="off" hidden>
+    <small id="b-pin-nota" data-i18n="lock.pin.note" hidden></small>
+    <p id="b-errore" role="alert"></p>
+    <button id="b-vai" type="submit" class="primario"></button>
+    <button id="b-senza" type="button" class="senza-password" data-i18n="lock.nopw" hidden></button>
+  </form>
+</div>
+
+<div id="app" hidden>
+
+  <aside id="barra">
+    <div class="barra-testa">
+      <h1>CmdRack</h1>
+      <button id="nuovo" class="primario" type="button" data-i18n="side.new"></button>
+    </div>
+    <input id="cerca" type="search" data-i18n-ph="side.search" autocomplete="off">
+    <div id="elenco"></div>
+    <div class="barra-piede">
+      <div class="barra-piede-righe">
+        <button id="apri-cronologia" type="button" data-i18n="side.history"></button>
+        <button id="apri-impostazioni" type="button" data-i18n="side.settings"></button>
+        <button id="blocca-ora" type="button" data-i18n-title="side.lock">🔒</button>
+      </div>
+      <small id="percorso-dati" title=""></small>
+    </div>
+  </aside>
+
+  <div id="divisore" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-title="side.resize"></div>
+
+  <main id="principale">
+    <div id="schede" role="tablist"></div>
+
+    <div id="rapidi" hidden></div>
+
+    <div id="uscita-wrap">
+      <div id="vuoto">
+        <div class="vuoto-icona">&gt;_</div>
+        <p data-i18n="empty.text"></p>
+      </div>
+    </div>
+
+    <form id="risposta-riga" hidden autocomplete="off">
+      <label for="risposta" data-i18n="ans.label"></label>
+      <input id="risposta" type="text" data-i18n-ph="ans.ph" autocomplete="off">
+      <button type="submit" class="primario" data-i18n="ans.send"></button>
+    </form>
+
+    <div id="barra-stato">
+      <span id="stato-testo"></span>
+      <span class="spazio"></span>
+      <button id="rilancia" type="button" hidden></button>
+      <button id="pulisci" type="button" hidden></button>
+      <button id="copia" type="button" hidden></button>
+      <button id="ferma" type="button" class="pericolo" hidden></button>
+    </div>
+  </main>
+</div>
+
+<!-- Edit or create a saved command -->
+<dialog id="editor">
+  <form id="editor-form" method="dialog" autocomplete="off">
+    <h2 id="editor-titolo"></h2>
+    <div class="griglia-due">
+      <label><span data-i18n="ed.name"></span>
+        <input id="e-nome" type="text" required data-i18n-ph="ed.name_ph">
+      </label>
+      <label><span data-i18n="ed.group"></span>
+        <input id="e-gruppo" type="text" list="e-gruppi" data-i18n-ph="ed.group_ph">
+        <datalist id="e-gruppi"></datalist>
+      </label>
+    </div>
+    <label><span data-i18n="ed.desc"></span>
+      <input id="e-descrizione" type="text" data-i18n-ph="ed.desc_ph">
+    </label>
+    <div class="griglia-due">
+      <label><span data-i18n="ed.kind"></span>
+        <select id="e-tipo">
+          <option value="comando" data-i18n="ed.kind_run"></option>
+          <option value="sync" data-i18n="ed.kind_sync"></option>
+          <option value="sequenza" data-i18n="ed.kind_seq"></option>
+        </select>
+      </label>
+      <span></span>
+    </div>
+    <div id="e-dove-riga" class="griglia-due">
+      <label><span data-i18n="ed.where"></span>
+        <select id="e-dove"></select>
+      </label>
+      <label id="e-shell-riga"><span data-i18n="ed.shell"></span>
+        <select id="e-shell"></select>
+      </label>
+    </div>
+    <div id="e-cartella-riga" class="griglia-cartella">
+      <label><span id="e-cartella-etichetta"></span>
+        <input id="e-cartella" type="text">
+      </label>
+      <button id="e-sfoglia" type="button" data-i18n="dlg.choose"></button>
+    </div>
+    <div id="e-sync" hidden>
+      <label><span data-i18n="ed.sync_remote"></span>
+        <input id="e-remota" type="text" data-i18n-ph="ed.sync_remote_ph">
+      </label>
+      <div class="griglia-due">
+        <label><span data-i18n="ed.sync_mode"></span>
+          <select id="e-modo">
+            <option value="conferma" data-i18n="ed.mode_confirm"></option>
+            <option value="anteprima" data-i18n="ed.mode_preview"></option>
+            <option value="subito" data-i18n="ed.mode_now"></option>
+          </select>
+        </label>
+        <label class="casella">
+          <input id="e-elimina-remoti" type="checkbox">
+          <span data-i18n="ed.sync_delete"></span>
+        </label>
+      </div>
+      <label><span data-i18n="ed.sync_exclude"></span>
+        <textarea id="e-escludi" rows="3" spellcheck="false"></textarea>
+      </label>
+      <label class="casella">
+        <input id="e-dopo-sempre" type="checkbox">
+        <span data-i18n="ed.sync_always_script"></span>
+      </label>
+    </div>
+    <div id="e-seq" hidden>
+      <p class="nota" data-i18n="ed.seq_help"></p>
+      <div id="e-passi"></div>
+      <button id="e-passo-nuovo" type="button" data-i18n="ed.seq_add"></button>
+    </div>
+    <div class="griglia-due">
+      <label class="casella">
+        <input id="e-conferma" type="checkbox">
+        <span data-i18n="ed.confirm"></span>
+      </label>
+      <label id="e-os-riga"><span data-i18n="ed.os"></span>
+        <select id="e-os">
+          <option value="" data-i18n="ed.os_all"></option>
+          <option value="windows">Windows</option>
+          <option value="linux">Linux</option>
+          <option value="macos">macOS</option>
+        </select>
+      </label>
+    </div>
+    <label id="e-script-riga"><span id="e-script-etichetta"></span>
+      <textarea id="e-script" rows="11" spellcheck="false" required></textarea>
+    </label>
+    <div class="editor-azioni">
+      <button id="e-elimina" type="button" class="pericolo" data-i18n="dlg.delete"></button>
+      <button id="e-duplica" type="button" data-i18n="dlg.duplicate"></button>
+      <button id="e-su" type="button" data-i18n-title="ed.up">▲</button>
+      <button id="e-giu" type="button" data-i18n-title="ed.down">▼</button>
+      <span class="spazio"></span>
+      <button id="e-annulla" type="button" data-i18n="dlg.cancel"></button>
+      <button id="e-salva" type="submit" class="primario" data-i18n="dlg.save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Edit or create a machine -->
+<dialog id="macchina">
+  <form id="m-form" method="dialog" autocomplete="off">
+    <h2 id="m-titolo"></h2>
+    <div class="griglia-due">
+      <label><span data-i18n="ed.name"></span>
+        <input id="m-nome" type="text" required data-i18n-ph="ma.name_ph">
+      </label>
+      <label><span data-i18n="ed.group"></span>
+        <input id="m-gruppo" type="text" list="m-gruppi" data-i18n-ph="ma.group_ph">
+        <datalist id="m-gruppi"></datalist>
+      </label>
+    </div>
+    <div class="griglia-tre">
+      <label><span data-i18n="ma.host"></span>
+        <input id="m-host" type="text" required data-i18n-ph="ma.host_ph">
+      </label>
+      <label><span data-i18n="ma.port"></span>
+        <input id="m-porta" type="text" inputmode="numeric" value="22" required>
+      </label>
+      <label><span data-i18n="ma.user"></span>
+        <input id="m-utente" type="text" required data-i18n-ph="ma.user_ph">
+      </label>
+    </div>
+    <label><span data-i18n="ma.password"></span>
+      <span class="con-tasto">
+        <input id="m-password" type="password" autocomplete="new-password" data-i18n-ph="ma.password_ph">
+        <button id="m-mostra" type="button" data-i18n-title="ma.show">👁</button>
+      </span>
+    </label>
+    <label class="casella">
+      <input id="m-sudo" type="checkbox">
+      <span data-i18n="ma.sudo"></span>
+    </label>
+    <label><span data-i18n="ma.key"></span>
+      <textarea id="m-chiave" rows="3" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea>
+    </label>
+    <div class="griglia-cartella">
+      <label><span data-i18n="ma.passphrase"></span>
+        <input id="m-passphrase" type="password" autocomplete="new-password">
+      </label>
+      <button id="m-carica-chiave" type="button" data-i18n="ma.loadkey"></button>
+    </div>
+    <div class="griglia-cartella">
+      <label><span data-i18n="ma.fp"></span>
+        <input id="m-impronta" type="text" readonly data-i18n-ph="ma.fp_ph">
+      </label>
+      <button id="m-dimentica" type="button" data-i18n="ma.fp_forget"></button>
+    </div>
+    <fieldset class="pacchetti">
+      <legend data-i18n="ma.packs"></legend>
+      <div id="m-pacchetti"></div>
+      <div class="rileva">
+        <button id="m-rileva" type="button" data-i18n="ma.detect"></button>
+        <small id="m-rileva-esito"></small>
+      </div>
+    </fieldset>
+    <div class="editor-azioni">
+      <button id="m-elimina" type="button" class="pericolo" data-i18n="dlg.delete"></button>
+      <button id="m-duplica" type="button" data-i18n="dlg.duplicate"></button>
+      <span class="spazio"></span>
+      <button id="m-annulla" type="button" data-i18n="dlg.cancel"></button>
+      <button id="m-salva" type="submit" class="primario" data-i18n="dlg.save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Manage quick commands -->
+<dialog id="rapidi-gestione">
+  <h2 data-i18n="qk.title"></h2>
+  <section class="imp">
+    <div class="titolo-riga">
+      <h3 data-i18n="qk.mine"></h3>
+      <button id="qk-nuovo" type="button" class="primario" data-i18n="qk.add"></button>
+    </div>
+    <div id="qk-miei"></div>
+  </section>
+  <section class="imp">
+    <h3 data-i18n="qk.packs"></h3>
+    <div id="qk-pacchetti"></div>
+  </section>
+  <div class="editor-azioni">
+    <span class="spazio"></span>
+    <button id="qk-chiudi" type="button" data-i18n="dlg.close"></button>
+  </div>
+</dialog>
+
+<!-- Edit a quick command -->
+<dialog id="rapido-editor">
+  <form id="qe-form" method="dialog" autocomplete="off">
+    <h2 id="qe-titolo"></h2>
+    <label><span data-i18n="ed.name"></span>
+      <input id="qe-nome" type="text" required data-i18n-ph="qk.name_ph">
+    </label>
+    <label><span data-i18n="qk.text"></span>
+      <textarea id="qe-testo" rows="5" spellcheck="false" required placeholder="sudo apt update && sudo apt upgrade"></textarea>
+    </label>
+    <small data-i18n="qk.hint"></small>
+    <div class="griglia-due">
+      <label><span data-i18n="qk.scope"></span>
+        <select id="qe-macchina"></select>
+      </label>
+      <span></span>
+    </div>
+    <label class="casella">
+      <input id="qe-invio" type="checkbox" checked>
+      <span data-i18n="qk.enter"></span>
+    </label>
+    <label class="casella">
+      <input id="qe-conferma" type="checkbox">
+      <span data-i18n="qk.confirm"></span>
+    </label>
+    <div class="editor-azioni">
+      <button id="qe-elimina" type="button" class="pericolo" data-i18n="dlg.delete"></button>
+      <button id="qe-su" type="button" data-i18n-title="ed.up">▲</button>
+      <button id="qe-giu" type="button" data-i18n-title="ed.down">▼</button>
+      <span class="spazio"></span>
+      <button id="qe-annulla" type="button" data-i18n="dlg.cancel"></button>
+      <button type="submit" class="primario" data-i18n="dlg.save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Values for the {{placeholders}} of a quick command -->
+<dialog id="segnaposto">
+  <form id="sp-form" method="dialog" autocomplete="off">
+    <h2 id="sp-titolo"></h2>
+    <div id="sp-campi"></div>
+    <div class="editor-azioni">
+      <span class="spazio"></span>
+      <button id="sp-annulla" type="button" data-i18n="dlg.cancel"></button>
+      <button type="submit" class="primario" data-i18n="qk.send"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Settings -->
+<dialog id="impostazioni">
+  <h2 data-i18n="set.title"></h2>
+  <section class="imp">
+    <div class="griglia-due">
+      <label><span data-i18n="set.lang"></span>
+        <select id="i-lingua">
+          <option value="auto" data-i18n="set.lang_auto"></option>
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label><span data-i18n="set.theme"></span>
+        <select id="i-tema">
+          <option value="auto" data-i18n="set.theme_auto"></option>
+          <option value="light" data-i18n="set.theme_light"></option>
+          <option value="dark" data-i18n="set.theme_dark"></option>
+        </select>
+      </label>
+      <label><span data-i18n="set.lock_after"></span>
+        <select id="i-blocco">
+          <option value="0" data-i18n="set.never"></option>
+          <option value="2">2</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="30">30</option>
+          <option value="60">60</option>
+        </select>
+      </label>
+    </div>
+    <small id="i-blocco-nota" data-i18n="set.lock_note"></small>
+  </section>
+  <section class="imp">
+    <h3 data-i18n="set.password"></h3>
+    <small id="i-senza-nota" data-i18n="set.nopw_note" hidden></small>
+    <div class="griglia-due">
+      <label><span data-i18n="set.cur"></span> <input id="i-vecchia" type="password" autocomplete="off"></label>
+      <span></span>
+      <label><span data-i18n="set.new"></span> <input id="i-nuova" type="password" autocomplete="off"></label>
+      <label><span data-i18n="set.new2"></span> <input id="i-nuova2" type="password" autocomplete="off"></label>
+    </div>
+    <label><span data-i18n="set.pin"></span>
+      <input id="i-pin" type="password" autocomplete="off">
+    </label>
+    <div class="editor-azioni">
+      <button id="i-cambia-password" type="button" data-i18n="set.change_pw"></button>
+      <button id="i-togli-password" type="button" class="pericolo" data-i18n="set.remove_pw"></button>
+      <button id="i-imposta-pin" type="button" data-i18n="set.set_pin"></button>
+    </div>
+  </section>
+  <section class="imp">
+    <h3 data-i18n="set.backup"></h3>
+    <small id="i-archivio"></small>
+    <div class="editor-azioni">
+      <button id="i-backup" type="button" data-i18n="set.backup_btn"></button>
+    </div>
+    <small data-i18n="set.backup_note"></small>
+  </section>
+  <section class="imp">
+    <h3 data-i18n="set.cmds"></h3>
+    <div class="editor-azioni">
+      <button id="i-importa" type="button" data-i18n="set.import"></button>
+    </div>
+    <small data-i18n="set.import_note"></small>
+  </section>
+  <p id="i-messaggio" role="status"></p>
+  <div class="editor-azioni">
+    <span class="spazio"></span>
+    <button id="i-chiudi" type="button" class="primario" data-i18n="dlg.close"></button>
+  </div>
+</dialog>
+
+<!-- Import commands from a file -->
+<dialog id="importa">
+  <form id="importa-form" method="dialog">
+    <h2 data-i18n="imp.title"></h2>
+    <p id="imp-descrizione"></p>
+    <p class="imp-avviso" data-i18n="imp.warning"></p>
+    <div id="imp-macchine"></div>
+    <p id="imp-elenco-titolo"></p>
+    <ul id="imp-elenco"></ul>
+    <p id="imp-errore" role="alert"></p>
+    <div class="editor-azioni">
+      <span class="spazio"></span>
+      <button id="imp-annulla" type="button" data-i18n="dlg.cancel"></button>
+      <button id="imp-vai" type="submit" class="primario" data-i18n="imp.go"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmation / message -->
+<dialog id="conferma">
+  <form method="dialog">
+    <h2 id="c-titolo"></h2>
+    <p id="c-testo"></p>
+    <div class="editor-azioni">
+      <span class="spazio"></span>
+      <button id="c-no" value="no" type="submit" data-i18n="dlg.cancel"></button>
+      <button id="c-si" value="si" type="submit" class="primario"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- History -->
+<dialog id="cronologia">
+  <h2 data-i18n="hist.title"></h2>
+  <div id="cr-elenco"></div>
+  <div class="editor-azioni">
+    <button id="cr-svuota" type="button" class="pericolo" data-i18n="hist.clear"></button>
+    <span class="spazio"></span>
+    <button id="cr-chiudi" type="button" data-i18n="dlg.close"></button>
+  </div>
+</dialog>
+
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+# Dati del programma, accanto all'eseguibile
+*.dat
+*.dat.tmp
+EBWebView/
+webview/
+lavoro/
+portable

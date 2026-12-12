@@ -1,0 +1,45 @@
+[package]
+name = "cmdrack"
+version = "0.1.0"
+description = "CmdRack: SSH machines, a rack of saved and quick commands, an encrypted vault"
+license = "GPL-3.0-or-later"
+authors = ["CmdRack contributors"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Archivio cifrato (come YourRP)
+argon2 = "0.5"
+aes-gcm = "0.10"
+rand = "0.8"
+zeroize = "1"
+# SSH
+russh = { version = "0.65", default-features = false, features = ["ring", "rsa", "flate2"] }
+tokio = { version = "1", features = ["sync", "time", "rt", "macros"] }
+base64 = "0.22"
+sha2 = "0.10"
+tar = "0.4"
+flate2 = "1"
+
+# Argon2 e AES sono lentissimi senza ottimizzazioni: anche nelle prove li compiliamo ottimizzati
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+[profile.dev.package.aes-gcm]
+opt-level = 3
+[profile.dev.package.aes]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Compila CmdRack su Windows, Linux e macOS. Si avvia da «Actions → Build → Run workflow» oppure mettendo
+# un tag di versione (v0.1.0): col tag prepara anche la release, in bozza, con i file compilati.
+# Gira solo su GitHub (Gitea legge la stessa cartella, ma salta i lavori).
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    if: github.server_url == 'https://github.com'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: windows
+            os: windows-latest
+            argomenti: '--no-bundle'
+            file: 'src-tauri/target/release/CmdRack.exe'
+          - nome: linux
+            os: ubuntu-22.04
+            argomenti: '--bundles appimage,deb'
+            file: 'src-tauri/target/release/bundle'
+          - nome: macos-arm
+            os: macos-latest
+            argomenti: '--bundles app,dmg'
+            file: 'src-tauri/target/release/bundle'
+          - nome: macos-intel
+            os: macos-15-intel
+            argomenti: '--bundles app,dmg --target x86_64-apple-darwin'
+            file: 'src-tauri/target/x86_64-apple-darwin/release/bundle'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.nome == 'macos-intel' && 'x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Dipendenze di Linux
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf libssl-dev
+
+      - run: npm ci
+
+      - name: Prove dell'archivio cifrato
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Compila
+        run: npx tauri build ${{ matrix.argomenti }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cmdrack-${{ matrix.nome }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+
+  release:
+    if: github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: file
+
+      # In bozza: si controlla e si pubblica a mano dalla pagina «Releases».
+      - name: Prepara la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find file -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' \) -print0 |
+            xargs -0 gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "CmdRack $GITHUB_REF_NAME" --generate-notes

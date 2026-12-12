@@ -1,0 +1,500 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Colori: palette «Ambra» (giallo-arancio). Niente blu o viola come base. */
+:root {
+  --sfondo: #F5F1E8;
+  --pannello: #FFFDF8;
+  --bordo: #E2D8C3;
+  --testo: #2A2118;
+  --testo2: #6B5F4D;
+  --accento: #F59E0B;
+  --accento-hover: #D98A00;
+  --accento-testo: #1F1300;
+  --accento-fg: #B45309;
+  --ok: #1a7f37;
+  --errore: #c62828;
+  --attenzione: #9a6700;
+  --passaggio: #FEF3C7;
+  --ombra: 0 8px 28px rgba(40, 28, 10, .22);
+  --pericolo-sfondo: #fdecec;
+  --ok-sfondo: #e7f6ec;
+  --attenzione-sfondo: #fff6dd;
+  --codice-sfondo: #F1ECDF;
+  --out-bg: #FFFDF8;
+  --out-fg: #2A2118;
+  --out-info: #7A6E5B;
+  --out-titolo: #B45309;
+  --out-err: #c62828;
+  --out-eco: #1a7f37;
+  --out-ok: #1a7f37;
+  --out-ko: #c62828;
+  --out-warn: #9a6700;
+  --out-muted: #E6DCC8;
+  --out-sel: #FDE68A;
+  --ansi-0: #2A2118;
+  --ansi-1: #c62828;
+  --ansi-2: #1a7f37;
+  --ansi-3: #9a6700;
+  --ansi-4: #1f6feb;
+  --ansi-5: #b0306a;
+  --ansi-6: #0e7c86;
+  --ansi-7: #4b5563;
+  --ansi-8: #6B5F4D;
+  --ansi-9: #e5484d;
+  --ansi-10: #2da44e;
+  --ansi-11: #bf8700;
+  --ansi-12: #388bfd;
+  --ansi-13: #d6409f;
+  --ansi-14: #1b9aaa;
+  --ansi-15: #2A2118;
+  --p-connesso: #2ea043;
+  --p-scambio: #F59E0B;
+  --p-attesa: #D9480F;
+  --p-connessione: #A8A29E;
+  accent-color: var(--accento);
+  color-scheme: light;
+}
+/* Tema automatico: segue quello del sistema, a meno che non sia scelto «chiaro» */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="light"]) {
+    --sfondo: #15130F;
+    --pannello: #1B1813;
+    --bordo: #3A3226;
+    --testo: #EDE6D8;
+    --testo2: #A89F8E;
+    --accento: #FBBF24;
+    --accento-hover: #F59E0B;
+    --accento-testo: #1F1300;
+    --accento-fg: #FBBF24;
+    --ok: #4cc472;
+    --errore: #ff6b6b;
+    --attenzione: #e3b341;
+    --passaggio: #2E2616;
+    --ombra: 0 8px 28px rgba(0, 0, 0, .55);
+    --pericolo-sfondo: #3a1d20;
+    --ok-sfondo: #17301f;
+    --attenzione-sfondo: #3a2f12;
+    --codice-sfondo: #100E0B;
+    --out-bg: #100E0B;
+    --out-fg: #E6DFD0;
+    --out-info: #8E8573;
+    --out-titolo: #FBBF24;
+    --out-err: #ff8b8b;
+    --out-eco: #9be29b;
+    --out-ok: #6fdc8c;
+    --out-ko: #ff7b7b;
+    --out-warn: #f0c24b;
+    --out-muted: #2E281E;
+    --out-sel: #5C4410;
+    --ansi-0: #3A3226;
+    --ansi-1: #ff6b6b;
+    --ansi-2: #7ee081;
+    --ansi-3: #f0c24b;
+    --ansi-4: #6aa8ff;
+    --ansi-5: #e08cf0;
+    --ansi-6: #5fd3d3;
+    --ansi-7: #E6DFD0;
+    --ansi-8: #7A7060;
+    --ansi-9: #ff9a9a;
+    --ansi-10: #a6f0a8;
+    --ansi-11: #ffe08a;
+    --ansi-12: #9cc4ff;
+    --ansi-13: #f0b6fa;
+    --ansi-14: #9ae8e8;
+    --ansi-15: #ffffff;
+    --p-connesso: #3fb950;
+    --p-scambio: #FBBF24;
+    --p-attesa: #FF8A4C;
+    --p-connessione: #A8A29E;
+    color-scheme: dark;
+  }
+}
+:root[data-tema="dark"] {
+  --sfondo: #15130F;
+  --pannello: #1B1813;
+  --bordo: #3A3226;
+  --testo: #EDE6D8;
+  --testo2: #A89F8E;
+  --accento: #FBBF24;
+  --accento-hover: #F59E0B;
+  --accento-testo: #1F1300;
+  --accento-fg: #FBBF24;
+  --ok: #4cc472;
+  --errore: #ff6b6b;
+  --attenzione: #e3b341;
+  --passaggio: #2E2616;
+  --ombra: 0 8px 28px rgba(0, 0, 0, .55);
+  --pericolo-sfondo: #3a1d20;
+  --ok-sfondo: #17301f;
+  --attenzione-sfondo: #3a2f12;
+  --codice-sfondo: #100E0B;
+  --out-bg: #100E0B;
+  --out-fg: #E6DFD0;
+  --out-info: #8E8573;
+  --out-titolo: #FBBF24;
+  --out-err: #ff8b8b;
+  --out-eco: #9be29b;
+  --out-ok: #6fdc8c;
+  --out-ko: #ff7b7b;
+  --out-warn: #f0c24b;
+  --out-muted: #2E281E;
+  --out-sel: #5C4410;
+  --ansi-0: #3A3226;
+  --ansi-1: #ff6b6b;
+  --ansi-2: #7ee081;
+  --ansi-3: #f0c24b;
+  --ansi-4: #6aa8ff;
+  --ansi-5: #e08cf0;
+  --ansi-6: #5fd3d3;
+  --ansi-7: #E6DFD0;
+  --ansi-8: #7A7060;
+  --ansi-9: #ff9a9a;
+  --ansi-10: #a6f0a8;
+  --ansi-11: #ffe08a;
+  --ansi-12: #9cc4ff;
+  --ansi-13: #f0b6fa;
+  --ansi-14: #9ae8e8;
+  --ansi-15: #ffffff;
+  --p-connesso: #3fb950;
+  --p-scambio: #FBBF24;
+  --p-attesa: #FF8A4C;
+  --p-connessione: #A8A29E;
+  color-scheme: dark;
+}
+::selection { background: var(--accento); color: var(--accento-testo); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--sfondo);
+  color: var(--testo);
+  font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+h1, h2 { margin: 0; font-weight: 600; }
+.spazio { flex: 1; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  background: var(--pannello);
+  border: 1px solid var(--bordo);
+  border-radius: 7px;
+  padding: 6px 13px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accento); }
+button:disabled { opacity: .5; cursor: default; }
+button.primario { background: var(--accento); border-color: var(--accento); color: var(--accento-testo); font-weight: 600; }
+button.pericolo { color: var(--errore); border-color: var(--errore); background: transparent; }
+button.pericolo:hover { background: var(--errore); color: #fff; }
+
+input[type="text"], input[type="search"], input[type="password"], select, textarea {
+  width: 100%;
+  background: var(--sfondo);
+  border: 1px solid var(--bordo);
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accento); outline-offset: -1px; }
+
+/* ---------- struttura ---------- */
+#app {
+  --larghezza-lato: clamp(300px, 24vw, 440px);      /* si cambia trascinando il divisore */
+  display: grid; grid-template-columns: var(--larghezza-lato) 6px 1fr; height: 100vh;
+}
+#divisore { cursor: col-resize; background: transparent; touch-action: none; transition: background .15s; margin-left: -1px; }
+#divisore:hover, #divisore:focus-visible, #divisore.trascina { background: var(--accento); }
+#divisore:focus-visible { outline: none; }
+body.trascina-lato { cursor: col-resize; user-select: none; }
+
+#barra {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 12px 10px;
+  background: var(--pannello);
+  border-right: 1px solid var(--bordo);
+  min-height: 0;
+}
+.barra-testa { display: flex; align-items: center; justify-content: space-between; }
+.barra-testa h1 { font-size: 20px; }
+#elenco { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+.barra-piede { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--bordo); padding-top: 10px; }
+.barra-piede small { color: var(--testo2); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+
+/* ---------- elenco dei comandi ---------- */
+details.gruppo { margin-bottom: 8px; }
+details.gruppo > summary {
+  cursor: pointer; list-style: none; user-select: none;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--testo2); padding: 6px 4px;
+}
+details.gruppo > summary { display: flex; align-items: center; gap: 6px; }
+details.gruppo > summary .gruppo-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gruppo-opzioni {
+  padding: 0 8px; border: none; background: transparent; color: var(--testo2);
+  font-size: 16px; font-weight: 700; line-height: 1.3; border-radius: 6px; opacity: .55;
+}
+details.gruppo > summary:hover .gruppo-opzioni, .gruppo-opzioni:focus-visible { opacity: 1; }
+.gruppo-opzioni:hover { background: var(--passaggio); }
+details.gruppo > summary::-webkit-details-marker { display: none; }
+details.gruppo > summary::before { content: "▾ "; }
+details.gruppo:not([open]) > summary::before { content: "▸ "; }
+
+.voce { display: flex; gap: 4px; margin-bottom: 5px; }
+.voce .esegui {
+  flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0;
+  padding: 8px 10px;
+}
+.voce .esegui .play { color: var(--ok); font-size: 14px; flex: none; width: 16px; text-align: center; }
+.voce .esegui .testi { display: flex; flex-direction: column; min-width: 0; }
+.voce .esegui b { font-weight: 600; overflow-wrap: anywhere; }
+.voce .esegui small { color: var(--testo2); font-size: 12px; overflow-wrap: anywhere; }
+.voce .esegui.attivo { border-color: var(--accento); background: var(--passaggio); }
+.voce .esegui.attivo .play { color: var(--accento-fg); animation: lampeggia 1s infinite; }
+.voce .modifica { flex: none; padding: 6px 9px; color: var(--testo2); }
+@keyframes lampeggia { 50% { opacity: .3; } }
+.nessuno { color: var(--testo2); padding: 14px 4px; }
+
+/* ---------- parte principale ---------- */
+#principale { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+#schede {
+  display: flex; gap: 4px; padding: 8px 10px 0; overflow-x: auto; flex: none;
+  border-bottom: 1px solid var(--bordo); background: var(--pannello);
+}
+#schede:empty { display: none; }
+.scheda {
+  display: flex; align-items: center; gap: 8px; flex: none; max-width: 280px;
+  padding: 7px 8px 7px 12px; border: 1px solid var(--bordo); border-bottom: none;
+  border-radius: 8px 8px 0 0; background: var(--sfondo); cursor: pointer; font-size: 13px;
+}
+.scheda.corrente { background: var(--out-bg); color: var(--out-fg); border-color: var(--bordo); }
+.scheda .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scheda .pallino { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--testo2); }
+.scheda .pallino.in-corso { background: var(--accento); animation: lampeggia 1s infinite; }
+.scheda .pallino.ok { background: var(--ok); }
+.scheda .pallino.errore { background: var(--errore); }
+.scheda .pallino.fermato { background: var(--attenzione); }
+.scheda .chiudi { background: none; border: none; padding: 0 4px; color: inherit; opacity: .6; }
+.scheda .chiudi:hover { opacity: 1; color: var(--errore); }
+
+#uscita-wrap { position: relative; flex: 1; min-height: 0; background: var(--out-bg); }
+.uscita {
+  position: absolute; inset: 0; overflow: auto; margin: 0; padding: 12px 16px;
+  font: 13.5px/1.45 Consolas, "Cascadia Mono", "DejaVu Sans Mono", Menlo, monospace; color: var(--out-fg);
+  white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
+}
+.uscita[hidden] { display: none; }
+.uscita div { min-height: 1.45em; }
+.uscita .titolo { color: var(--out-titolo); font-weight: 700; margin-bottom: 2px; }
+.uscita .info { color: var(--out-info); }
+.uscita .err { color: var(--out-err); }
+.uscita .eco { color: var(--out-eco); }
+.uscita .fine-ok { color: var(--out-ok); font-weight: 700; margin-top: 6px; }
+.uscita .fine-errore { color: var(--out-ko); font-weight: 700; margin-top: 6px; }
+.uscita .fine-fermato { color: var(--out-warn); font-weight: 700; margin-top: 6px; }
+
+#vuoto {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; color: var(--out-info); padding: 20px;
+}
+#vuoto[hidden] { display: none; }
+#vuoto p { white-space: pre-line; }
+.vuoto-icona { font: 700 54px Consolas, monospace; color: var(--out-muted); margin-bottom: 10px; }
+
+#risposta-riga {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; flex: none;
+  background: var(--pannello); border-top: 1px solid var(--bordo);
+}
+#risposta-riga[hidden] { display: none; }
+#risposta-riga label { color: var(--attenzione); font-weight: 600; flex: none; }
+
+#barra-stato {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex: none;
+  background: var(--pannello); border-top: 1px solid var(--bordo); min-height: 48px;
+}
+#barra-stato button[hidden] { display: none; }
+#stato-testo { color: var(--testo2); }
+#stato-testo.ok { color: var(--ok); }
+#stato-testo.errore { color: var(--errore); }
+#stato-testo.in-corso { color: var(--accento-fg); }
+#stato-testo.fermato { color: var(--attenzione); }
+
+/* ---------- finestre ---------- */
+dialog {
+  background: var(--pannello); color: var(--testo);
+  border: 1px solid var(--bordo); border-radius: 12px; padding: 22px 24px;
+  box-shadow: var(--ombra); width: min(820px, calc(100vw - 48px)); max-height: calc(100vh - 48px);
+}
+dialog::backdrop { background: rgba(5, 10, 18, .55); }
+dialog h2 { font-size: 19px; margin-bottom: 14px; }
+dialog label { display: block; margin-bottom: 12px; font-size: 13px; color: var(--testo2); }
+dialog label input, dialog label select, dialog label textarea { margin-top: 4px; color: var(--testo); font-size: 15px; }
+dialog textarea { font: 13.5px/1.45 Consolas, "Cascadia Mono", monospace; resize: vertical; }
+dialog label.casella { display: flex; align-items: center; gap: 8px; align-self: end; color: var(--testo); font-size: 15px; padding-bottom: 8px; }
+dialog label.casella input { width: auto; margin: 0; }
+.griglia-due { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.griglia-cartella { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.griglia-cartella button { margin-bottom: 12px; }
+.editor-azioni { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+#conferma { width: min(520px, calc(100vw - 48px)); }
+#c-testo { white-space: pre-wrap; margin: 0 0 14px; }
+
+#cr-elenco { max-height: 56vh; overflow-y: auto; margin-bottom: 14px; }
+.cr-voce {
+  display: grid; grid-template-columns: 22px 1fr auto auto; gap: 12px; align-items: center;
+  width: 100%; text-align: left; margin-bottom: 5px; padding: 8px 12px;
+}
+.cr-voce .quando, .cr-voce .durata { color: var(--testo2); font-size: 12.5px; }
+.cr-voce .pallino { width: 10px; height: 10px; border-radius: 50%; background: var(--testo2); }
+.cr-voce .pallino.ok { background: var(--ok); }
+.cr-voce .pallino.errore { background: var(--errore); }
+.cr-voce .pallino.fermato { background: var(--attenzione); }
+
+@media (max-width: 1100px) {
+  #app { --larghezza-lato: 280px; }
+  .griglia-due { grid-template-columns: 1fr; }
+}
+
+/* ---------- blocco ---------- */
+#blocco {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  background: var(--sfondo);
+}
+#blocco[hidden] { display: none; }
+#blocco-form {
+  width: min(420px, calc(100vw - 40px)); display: flex; flex-direction: column; gap: 12px; align-items: stretch;
+  background: var(--pannello); border: 1px solid var(--bordo); border-radius: 14px; padding: 30px 28px; box-shadow: var(--ombra);
+  text-align: center;
+}
+#blocco-form .blocco-icona { font-size: 40px; line-height: 1; }
+#blocco-form h1 { font-size: 22px; }
+#blocco-form p { margin: 0; color: var(--testo2); }
+#blocco-form input[hidden], #blocco-form small[hidden] { display: none; }
+#blocco-form small { color: var(--testo2); font-size: 12px; text-align: left; }
+#blocco-form .senza-password { background: transparent; border: none; color: var(--testo2); font-size: 13px; text-decoration: underline; padding: 4px; }
+#blocco-form .senza-password:hover { color: var(--testo); }
+#blocco-form input { text-align: center; font-size: 16px; padding: 10px 12px; }
+#b-errore { color: var(--errore) !important; min-height: 1.4em; font-weight: 600; }
+#b-vai { padding: 10px; font-size: 16px; }
+
+/* ---------- macchine ---------- */
+.voce .esegui .play.pc { color: var(--accento-fg); }
+.voce.macchina .esegui .testi small { font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; }
+.sezione-titolo {
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accento-fg);
+  padding: 10px 4px 4px; border-top: 1px solid var(--bordo); margin-top: 6px;
+}
+.sezione-titolo:first-child { border-top: none; margin-top: 0; }
+
+/* ---------- terminale ---------- */
+.terminale { position: absolute; inset: 0; padding: 8px 10px; background: var(--out-bg); }
+.terminale[hidden] { display: none; }
+.terminale .xterm { height: 100%; }
+.terminale .xterm-viewport { background: var(--out-bg) !important; }
+
+/* ---------- finestre varie ---------- */
+.griglia-tre { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 14px; }
+.con-tasto { display: flex; gap: 8px; margin-top: 4px; }
+.con-tasto input { margin-top: 0 !important; }
+.barra-piede-righe { display: flex; gap: 6px; }
+.barra-piede-righe button:first-child, .barra-piede-righe button:nth-child(2) { flex: 1; }
+.imp { border-top: 1px solid var(--bordo); padding: 12px 0 4px; }
+.imp h3 { margin: 0 0 8px; font-size: 14px; }
+.imp small { display: block; color: var(--testo2); margin: 4px 0 8px; }
+.imp select { width: auto; }
+#i-messaggio { min-height: 1.4em; margin: 6px 0; font-weight: 600; }
+#i-messaggio.ok { color: var(--ok); }
+#i-messaggio.errore { color: var(--errore); }
+dialog { overflow-y: auto; }
+
+/* ---------- menu «Nuovo» ---------- */
+.barra-testa { position: relative; }
+.menu-nuovo {
+  position: absolute; right: 0; top: 40px; z-index: 20; display: flex; flex-direction: column; gap: 4px;
+  background: var(--pannello); border: 1px solid var(--bordo); border-radius: 9px; padding: 6px; box-shadow: var(--ombra);
+}
+.menu-nuovo button { text-align: left; white-space: nowrap; border: none; }
+.menu-nuovo button:hover { background: var(--passaggio); }
+.menu-nuovo button:disabled { opacity: .4; cursor: default; }
+.menu-nuovo button:disabled:hover { background: transparent; }
+.menu-gruppo { position: fixed; right: auto; z-index: 60; white-space: pre; }
+
+/* ---------- barra dei comandi rapidi ---------- */
+#rapidi {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none;
+  padding: 8px 12px; max-height: 118px; overflow-y: auto;
+  background: var(--pannello); border-bottom: 1px solid var(--bordo);
+}
+#rapidi[hidden] { display: none; }
+#rapidi .etichetta { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accento-fg); }
+#rapidi .gruppo-nome { font-size: 11px; color: var(--testo2); margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--bordo); }
+#rapidi .chip {
+  padding: 4px 10px; font-size: 13px; border-radius: 999px; background: var(--sfondo); white-space: nowrap;
+}
+#rapidi .chip.mio { border-color: var(--accento); }
+#rapidi .chip.attenzione { border-style: dashed; color: var(--attenzione); }
+#rapidi .chip:hover { background: var(--passaggio); }
+#rapidi .nessuno { padding: 0; font-size: 13px; }
+#rapidi .gestisci { margin-left: auto; font-size: 13px; padding: 4px 10px; }
+
+/* ---------- gestione dei comandi rapidi e pacchetti ---------- */
+.titolo-riga { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.titolo-riga h3 { margin: 0; }
+.qk-voce { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--bordo); }
+.qk-voce code { display: block; font: 12.5px/1.4 Consolas, "Cascadia Mono", monospace; color: var(--testo2); overflow-wrap: anywhere; }
+.qk-voce b { font-weight: 600; }
+.pacchetto-blocco { margin-bottom: 8px; }
+.pacchetto-blocco > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.pacchetto-blocco > summary small { color: var(--testo2); font-weight: 400; margin-left: 8px; }
+fieldset.pacchetti { border: 1px solid var(--bordo); border-radius: 8px; margin: 0 0 12px; padding: 8px 12px 10px; }
+fieldset.pacchetti legend { font-size: 13px; color: var(--testo2); padding: 0 6px; }
+#m-pacchetti { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; }
+#m-pacchetti label { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--testo); font-size: 14px; }
+#m-pacchetti input { width: auto; margin: 0; }
+.rileva { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.rileva small { color: var(--testo2); }
+#sp-campi label { margin-bottom: 10px; }
+
+/* ---------- colori delle schede: cosa sta facendo ---------- */
+@keyframes lampeggia-veloce { 50% { opacity: .2; } }
+@keyframes pulsa { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.scheda .pallino, .cr-voce .pallino { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--testo2); }
+.scheda .pallino.connessione { background: var(--p-connessione); animation: lampeggia-veloce .5s infinite; }
+.scheda .pallino.connesso { background: var(--p-connesso); animation: none; }
+.scheda .pallino.scambio { background: var(--p-scambio); animation: lampeggia-veloce .7s infinite; }
+.scheda .pallino.lavoro { background: var(--p-scambio); animation: none; }
+.scheda .pallino.attesa { background: var(--p-attesa); animation: pulsa 1.4s infinite; }
+.scheda .pallino.disconnesso, .cr-voce .pallino.disconnesso { background: var(--errore); animation: none; }
+/* Finito: un segno al posto del pallino */
+.scheda .pallino.ok, .scheda .pallino.errore, .scheda .pallino.fermato {
+  width: auto; height: auto; background: none; border-radius: 0; animation: none; font-size: 12px; line-height: 1; font-weight: 700;
+}
+.scheda .pallino.ok::before { content: "✔"; color: var(--ok); }
+.scheda .pallino.errore::before { content: "✖"; color: var(--errore); }
+.scheda .pallino.fermato::before { content: "■"; color: var(--attenzione); }
+.scheda.non-letto .nome { font-weight: 700; }
+.scheda.non-letto { box-shadow: inset 0 3px 0 var(--accento); }
+#stato-testo.attesa { color: var(--attenzione); font-weight: 600; }
+
+/* ---------- importazione dei comandi ---------- */
+#importa { width: min(640px, calc(100vw - 48px)); }
+#importa p { margin: 0 0 10px; }
+#importa .imp-avviso { color: var(--attenzione); font-size: 13px; }
+#imp-macchine { margin-bottom: 8px; }
+#imp-macchine label { margin-bottom: 8px; }
+#imp-macchine label small { display: block; }
+#imp-elenco { max-height: 30vh; overflow-y: auto; margin: 0 0 10px; padding-left: 20px; font-size: 14px; }
+#imp-elenco li.presente { color: var(--testo2); }
+#imp-errore { min-height: 1.3em; color: var(--errore); font-weight: 600; }
+
+/* ---------- sequenze (passi in serie) ---------- */
+#e-passi { display: grid; gap: 8px; margin-bottom: 10px; }
+.passo { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto auto auto; gap: 8px; align-items: center; }
+.passo select { margin: 0; }
+.passo .passo-n { color: var(--testo2); font-size: 13px; text-align: right; }
+dialog label.passo-continua { margin: 0; padding: 0; white-space: nowrap; font-size: 13px; align-self: center; }
+.passo button { padding: 4px 9px; }
+#e-seq .nota { margin: 0 0 10px; color: var(--testo2); font-size: 13px; }
+#e-seq #e-passo-nuovo { margin-bottom: 12px; }
+
+/* L attributo hidden vale sempre, anche sugli elementi con un display proprio */
+[hidden] { display: none !important; }

@@ -1,0 +1,106 @@
+# CmdRack
+
+**A rack for your machines and your commands.** CmdRack is a small desktop app that keeps your SSH machines and the
+commands you are tired of retyping in one place, protected by a password.
+
+*[Leggi in italiano](README.it.md)*
+
+- **SSH machines** with a real terminal (xterm.js) in tabs. Save address, port, user, password and/or private key.
+- **Quick commands**: buttons above the terminal that type a command for you (`sudo apt update && sudo apt upgrade`,
+  `systemctl status {{service}}`…). Add your own, or enable **built-in packs** per machine: General Linux, Debian/Ubuntu,
+  Arch, Fedora/RHEL, openSUSE, Alpine, macOS, Windows (PowerShell), Docker, Proxmox. The app can detect the system of a
+  machine and tick the right packs.
+- **Saved commands** that run on this computer (PowerShell, Bash, Zsh, sh) or on a machine over SSH, with live output,
+  a Stop button, answers to prompts (`Read-Host`, `sudo`…), a working folder for each command and a history.
+- **Sync a folder to a machine** over the same SSH connection: CmdRack compares the files of a local folder with the
+  ones on the machine (SHA-256), shows what changes, asks for confirmation and sends only new or changed files as a
+  `tar.gz` that `tar` unpacks on the machine. No SFTP and no extra software on your computer: only the machine needs
+  `tar`, `find` and `sha256sum` (any Linux). Optional: delete the files removed locally, exclude patterns, and a bash
+  script to run on the machine afterwards (optionally even when there is nothing to send, for scripts that are safe to
+  repeat). Works the same from Windows, Linux and macOS.
+- **Sequences**: a command that runs other saved commands one after another in the same tab (for example a local
+  PowerShell step that prepares files, then a folder sync to a machine). A step starts only if the previous one finished
+  without errors, unless “Keep going even if it fails” is ticked on it. Sequences can contain other sequences. Stop and
+  answers to prompts work on the step that is running.
+- **Import commands** from a JSON file (Settings): commands, folder syncs and sequences, with the machines to be
+  chosen among yours. Nothing runs at import. Format: [docs/commands-file.md](docs/commands-file.md).
+- **Encrypted vault**: commands, machines, passwords, keys and history live in one file (AES-256-GCM, key derived from
+  your password with Argon2id). Nothing runs and nothing connects until the vault is open. Optional emergency PIN that
+  wipes everything. Manual and automatic lock. The password is optional: if the whole disk is already encrypted you can
+  choose “Continue without a password” (or remove it later in Settings) and the program opens straight away.
+- **Portable**: on Windows nothing is written outside the program folder. Light, dark and automatic theme; English and
+  Italian. The side panel can be resized by dragging its edge (double-click: default width).
+- **Groups**: the groups of commands and machines can be reordered and some can stay closed until clicked, from the
+  ⋮ menu beside each group name.
+
+## Tab colors
+
+The dot in each tab shows what it is doing:
+
+| Dot | Meaning |
+| --- | --- |
+| green | connected, idle |
+| amber, blinking | data is flowing |
+| amber, steady | a command is running without output |
+| orange-red, pulsing | waiting for your input (password, question, pager…) |
+| gray, blinking | connecting |
+| red | disconnected |
+| ✔ / ✖ / ■ | command finished without errors / with an error / stopped |
+
+A tab in bold with an amber top edge has new output you have not seen.
+
+## Security notes
+
+- Passwords and keys are encrypted at rest. While the vault is open they are in memory, and they are sent only to the
+  machine they belong to. They are never written to disk in clear.
+- The first time you connect to a machine, CmdRack shows its fingerprint and asks if you trust it. If it changes later,
+  it warns you and does not continue without your consent.
+- “Also use the password for sudo” lets CmdRack type the saved password when `sudo` asks for it (saved commands, and quick
+  commands containing `sudo`, for one minute after sending). It is off by default. Think about what that means on a
+  shared computer.
+- Without a password the data file is not protected by CmdRack: anyone who can read it can open it, saved SSH passwords
+  and keys included. Lock and emergency PIN are off in that mode. Use it only when the disk is encrypted and the
+  computer is yours.
+- The emergency PIN is typed instead of the password: it erases the vault and opens an empty one. The vault file grows in
+  1 MiB steps and never shrinks, so its size reveals nothing.
+- This is hobby-grade software: the code has not been audited.
+
+## Where the data is
+
+| System | Data |
+| --- | --- |
+| Windows | next to the program (`cmdrack.dat`, `EBWebView\`, `lavoro\`) |
+| Linux, macOS | `~/.local/share/cmdrack` and `~/Library/Application Support/CmdRack`; or next to the program if an empty file named `portable` sits beside it (for an AppImage: beside the `.AppImage`) |
+
+Everything lives in `cmdrack.dat` (the vault). `lavoro` holds the scripts being run and is emptied at every start.
+
+## Platforms
+
+| System | Status |
+| --- | --- |
+| Windows 10/11 | developed and tested |
+| Linux | built by the GitHub workflow, not yet tested by the author |
+| macOS | built by the GitHub workflow, not yet tested by the author |
+
+On Linux and macOS the local commands run with Bash, Zsh or sh (and PowerShell 7 if installed); on Windows with Windows
+PowerShell or PowerShell 7. A saved command can be limited to one operating system, so one vault can carry scripts
+for each system. Scripts for a machine run in `bash` there: for a Windows machine use the quick commands (the *Windows*
+pack) and the terminal.
+
+## Build
+
+You need [Rust](https://rustup.rs), Node.js and, on Windows, the Visual Studio Build Tools with the C++ workload. On
+Linux also the Tauri dependencies (`libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`, `patchelf`, `libssl-dev`).
+
+```bash
+npm install
+npm run build      # portable executable in src-tauri/target/release
+npm run bundle     # installers (AppImage and deb, dmg, …)
+```
+
+Tests of the vault: `cd src-tauri && cargo test`. After editing only files under `src/`, touch
+`src-tauri/src/main.rs` so they are embedded again.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE). xterm.js is MIT (see `src/vendor`). Rust dependencies are MIT or Apache-2.0.
