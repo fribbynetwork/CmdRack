@@ -2,6 +2,7 @@
 // In release niente finestra della console accanto all'app
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod aggiorna;
 mod ssh;
 mod sync;
 mod vault;
@@ -176,7 +177,7 @@ fn trova_nel_path(nome: &str) -> bool {
 
 /// Informazioni per l'interfaccia: sistema operativo e programmi con cui si possono eseguire i comandi locali
 #[tauri::command]
-fn sistema() -> serde_json::Value {
+fn sistema(app: AppHandle) -> serde_json::Value {
     let candidati: &[&str] = if cfg!(windows) {
         &["powershell", "pwsh"]
     } else {
@@ -188,11 +189,38 @@ fn sistema() -> serde_json::Value {
         .filter(|s| *s == "powershell" || trova_nel_path(s))
         .collect();
     serde_json::json!({
+        "versione": app.package_info().version.to_string(),
         "sistema": SISTEMA,
         "shell": shell,
         "portatile": modo_portatile(),
         "cartella": cartella_dati_app().to_string_lossy(),
     })
+}
+
+// ---------------------------------------------------------------- aggiornamenti
+
+const PROGRAMMA: aggiorna::Programma = aggiorna::Programma {
+    nome: "cmdrack",
+    agente: "CmdRack",
+    variabile: "CMDRACK_CHECKLAST",
+};
+
+/// Controllo degli aggiornamenti: l'ultima versione su daticloud.it e se è più nuova di questa
+#[tauri::command(async)]
+fn aggiornamento_controlla(app: AppHandle) -> Result<serde_json::Value, String> {
+    let attuale = app.package_info().version.to_string();
+    let ultima = aggiorna::ultima_versione(&PROGRAMMA, &attuale)?;
+    Ok(serde_json::json!({
+        "attuale": attuale,
+        "nuova": aggiorna::piu_nuova(&ultima, &attuale),
+        "ultima": ultima,
+    }))
+}
+
+/// Apre la pagina del programma su daticloud.it, nella lingua dell'interfaccia
+#[tauri::command]
+fn aggiornamento_apri(lingua: String) -> Result<(), String> {
+    aggiorna::apri_pagina(&aggiorna::pagina(&PROGRAMMA, &lingua))
 }
 
 // ---------------------------------------------------------------- archivio cifrato
@@ -672,7 +700,9 @@ fn main() {
             ssh_sincronizza,
             ssh_scrivi,
             ssh_rapido,
-            ssh_dimensioni
+            ssh_dimensioni,
+            aggiornamento_controlla,
+            aggiornamento_apri
         ])
         .on_window_event(|finestra, evento| {
             // Chiudendo la finestra si fermano anche i comandi e i collegamenti ancora aperti

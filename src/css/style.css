@@ -402,6 +402,8 @@ dialog label.casella input { width: auto; margin: 0; }
 .imp small { display: block; color: var(--testo2); margin: 4px 0 8px; }
 .imp select { width: auto; }
 #i-messaggio { min-height: 1.4em; margin: 6px 0; font-weight: 600; }
+#i-agg-esito { margin: 0; }
+.testo-lungo { white-space: pre-wrap; margin: 0 0 12px; }
 #i-messaggio.ok { color: var(--ok); }
 #i-messaggio.errore { color: var(--errore); }
 dialog { overflow-y: auto; }

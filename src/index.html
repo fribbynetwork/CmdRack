@@ -370,6 +370,15 @@
     <small data-i18n="set.backup_note"></small>
   </section>
   <section class="imp">
+    <h3 data-i18n="upd.section"></h3>
+    <label class="casella"><input id="i-agg" type="checkbox"> <span data-i18n="upd.auto"></span></label>
+    <small data-i18n="upd.auto_d"></small>
+    <div class="editor-azioni">
+      <button id="i-agg-ora" type="button" data-i18n="upd.check_now"></button>
+      <small id="i-agg-esito"></small>
+    </div>
+  </section>
+  <section class="imp">
     <h3 data-i18n="set.cmds"></h3>
     <div class="editor-azioni">
       <button id="i-importa" type="button" data-i18n="set.import"></button>
@@ -412,6 +421,18 @@
       <button id="c-si" value="si" type="submit" class="primario"></button>
     </div>
   </form>
+</dialog>
+
+<!-- New version -->
+<dialog id="aggiorna">
+  <h2 data-i18n="upd.title"></h2>
+  <p id="agg-testo" class="testo-lungo"></p>
+  <div class="editor-azioni">
+    <span class="spazio"></span>
+    <button id="agg-salta" type="button" data-i18n="upd.skip"></button>
+    <button id="agg-dopo" type="button" data-i18n="upd.later"></button>
+    <button id="agg-scarica" type="button" class="primario" data-i18n="upd.download" autofocus></button>
+  </div>
 </dialog>
 
 <!-- History -->

@@ -25,7 +25,7 @@ commands you are tired of retyping in one place, protected by a password.
 - **Import commands** from a JSON file (Settings): commands, folder syncs and sequences, with the machines to be
   chosen among yours. Nothing runs at import. Format: [docs/commands-file.md](docs/commands-file.md).
 - **Encrypted vault**: commands, machines, passwords, keys and history live in one file (AES-256-GCM, key derived from
-  your password with Argon2id). Nothing runs and nothing connects until the vault is open. Optional emergency PIN that
+  your password with Argon2id). Nothing runs and nothing connects until the vault is open (not even the update check). Optional emergency PIN that
   wipes everything. Manual and automatic lock. The password is optional: if the whole disk is already encrypted you can
   choose “Continue without a password” (or remove it later in Settings) and the program opens straight away.
 - **Portable**: on Windows nothing is written outside the program folder. Light, dark and automatic theme; English and
@@ -64,6 +64,15 @@ A tab in bold with an amber top edge has new output you have not seen.
 - The emergency PIN is typed instead of the password: it erases the vault and opens an empty one. The vault file grows in
   1 MiB steps and never shrinks, so its size reveals nothing.
 - This is hobby-grade software: the code has not been audited.
+
+## Update check
+
+Once a day, only after the vault is opened, CmdRack asks `https://www.daticloud.it/checklast/cmdrack` for the number
+of the latest version: a small text file that contains only the number. No data is sent: the server sees the IP
+address and, in the User-Agent, the program's name and version, as with any request to a website. If there is a newer
+version a window offers **Download** (it opens the program's page on daticloud.it, an address written in the program
+and never taken from the answer), **Later** or **Skip this version**. To update, put the new program in place of the
+old one: the vault is kept. The check can be turned off in Settings, where there is also **Check now**.
 
 ## Where the data is
 

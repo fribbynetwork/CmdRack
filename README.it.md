@@ -27,7 +27,7 @@ posto le macchine SSH e i comandi che sei stanco di riscrivere, protetti da una 
   da scegliere tra le tue. All'importazione non parte niente. Formato: [docs/commands-file.md](docs/commands-file.md)
   (in inglese).
 - **Archivio cifrato**: comandi, macchine, password, chiavi e cronologia stanno in un file (AES-256-GCM, chiave ricavata dalla
-  password con Argon2id). Finché non è aperto non si esegue e non ci si collega a niente. PIN di emergenza facoltativo
+  password con Argon2id). Finché non è aperto non si esegue e non ci si collega a niente (nemmeno per gli aggiornamenti). PIN di emergenza facoltativo
   che cancella tutto. Blocco manuale e automatico. La password è facoltativa: se tutto il disco è già cifrato puoi
   scegliere «Continua senza password» (o toglierla più avanti dalle Impostazioni) e il programma si apre subito.
 - **Portatile**: su Windows non scrive niente fuori dalla cartella del programma. Tema chiaro, scuro o automatico;
@@ -66,6 +66,16 @@ Una scheda in grassetto con il bordo ambra in alto ha un'uscita nuova che non ha
 - Il PIN di emergenza si scrive al posto della password: cancella l'archivio e ne apre uno vuoto. Il file cresce a
   blocchi di 1 MiB e non si riduce mai, quindi la dimensione non dice niente.
 - È software da hobby: il codice non è stato sottoposto a verifiche esterne.
+
+## Controllo degli aggiornamenti
+
+Una volta al giorno, solo dopo l'apertura dell'archivio, CmdRack chiede a `https://www.daticloud.it/checklast/cmdrack`
+il numero dell'ultima versione: un piccolo file di testo che contiene solo il numero. Non invia dati: il server vede
+l'indirizzo IP e, nello User-Agent, nome e versione del programma, come per ogni richiesta a un sito. Se c'è una
+versione nuova una finestra propone **Scarica** (apre la pagina del programma su daticloud.it, un indirizzo scritto
+nel programma e mai preso dalla risposta), **Più tardi** o **Salta questa versione**. Per aggiornare si mette il nuovo
+programma al posto del vecchio: l'archivio resta. Il controllo si spegne nelle Impostazioni, dove c'è anche
+**Controlla ora**.
 
 ## Dove stanno i dati
 

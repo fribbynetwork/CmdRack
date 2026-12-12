@@ -26,6 +26,9 @@ base64 = "0.22"
 sha2 = "0.10"
 tar = "0.4"
 flate2 = "1"
+# Controllo degli aggiornamenti (una richiesta al giorno a daticloud.it), TLS con ring come russh
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 
 # Argon2 e AES sono lentissimi senza ottimizzazioni: anche nelle prove li compiliamo ottimizzati
 [profile.dev.package.argon2]

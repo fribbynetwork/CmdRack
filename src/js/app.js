@@ -69,7 +69,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 function datiVuoti() {
   return { versione: 3, comandi: [], macchine: [], rapidi: [], cronologia: [],
            gruppi: { comandi: { ordine: [], chiusi: [] }, macchine: { ordine: [], chiusi: [] } },
-           impostazioni: { bloccoMinuti: 10, lingua: 'auto', tema: 'auto' } };
+           impostazioni: { bloccoMinuti: 10, lingua: 'auto', tema: 'auto', aggiornamenti: true, aggControllo: 0, aggSaltata: '' } };
 }
 
 function normalizza(d) {
@@ -137,6 +137,8 @@ async function entra(letti, senza) {
   salvaPref('tema', dati.impostazioni.tema);
   $('#blocca-ora').hidden = senzaPassword;
   await mostraPrincipale();
+  // Solo ad archivio aperto (prima il programma non si collega a niente), qualche secondo dopo
+  setTimeout(() => controllaAggiornamenti(false), 3000);
 }
 
 /** Prova ad aprire l'archivio con la password vuota. Vero se era senza password e il programma è aperto. */
@@ -1706,6 +1708,8 @@ async function apriImpostazioni() {
   $('#i-blocco').value = String(dati.impostazioni.bloccoMinuti ?? 10);
   $('#i-lingua').value = dati.impostazioni.lingua || 'auto';
   $('#i-tema').value = dati.impostazioni.tema || 'auto';
+  $('#i-agg').checked = dati.impostazioni.aggiornamenti !== false;
+  $('#i-agg-esito').textContent = t('upd.version', sistemaInfo.versione || '');
   try {
     const info = await invoke('vault_info');
     $('#i-archivio').textContent = `${info.percorso} (${(info.dimensione / 1048576).toFixed(0)} MB) · ${sistemaInfo.portatile ? t('set.portable') : t('set.standard')}`;
@@ -1738,6 +1742,70 @@ $('#i-lingua').addEventListener('change', async () => {
   ridisegnaTutto();
   messaggioImp(t('set.saved'), 'ok');
 });
+
+$('#i-agg').addEventListener('change', async () => {
+  dati.impostazioni.aggiornamenti = $('#i-agg').checked;
+  await salvaDati();
+  messaggioImp(t('set.saved'), 'ok');
+});
+
+$('#i-agg-ora').addEventListener('click', () => controllaAggiornamenti(true));
+
+// ============================================================ aggiornamenti
+
+const GIORNO_MS = 24 * 3600 * 1000;
+const archivioChiuso = () => $('#app').hidden;
+
+/** «agg|tipo|dettaglio» dal Rust, nella lingua scelta */
+function erroreAggiornamento(e) {
+  const [codice, tipo, ...resto] = String(e).split('|');
+  return codice === 'agg' ? t('upd.err_' + tipo, resto.join('|')) : testoErrore(e);
+}
+
+/**
+ * Chiede a daticloud.it il numero dell'ultima versione. Da solo: ad archivio aperto, se acceso e se
+ * l'ultimo controllo riuscito ha più di un giorno; la versione «saltata» non si ripropone. Con
+ * «Controlla ora» sempre, con l'esito scritto nelle impostazioni.
+ */
+async function controllaAggiornamenti(manuale) {
+  if (archivioChiuso()) return;
+  const imp = dati.impostazioni;
+  if (!manuale && (imp.aggiornamenti === false || Date.now() - (Number(imp.aggControllo) || 0) < GIORNO_MS)) return;
+  const esito = $('#i-agg-esito');
+  if (manuale) { esito.textContent = t('upd.checking'); $('#i-agg-ora').disabled = true; }
+  let r;
+  try {
+    r = await invoke('aggiornamento_controlla');
+  } catch (e) {
+    if (manuale) esito.textContent = erroreAggiornamento(e);
+    return;
+  } finally {
+    $('#i-agg-ora').disabled = false;
+  }
+  if (archivioChiuso()) return; // bloccato nel frattempo
+  imp.aggControllo = Date.now();
+  await salvaDati();
+  if (manuale) esito.textContent = r.nuova ? t('upd.available', r.ultima) : t('upd.latest', r.attuale);
+  if (r.nuova && (manuale || imp.aggSaltata !== r.ultima)) mostraAggiornamento(r);
+}
+
+function mostraAggiornamento(r) {
+  const d = $('#aggiorna');
+  if (d.open) return;
+  $('#agg-testo').textContent = t('upd.text', r.ultima, r.attuale);
+  $('#agg-scarica').onclick = () => {
+    d.close();
+    invoke('aggiornamento_apri', { lingua }).catch((e) => avviso(t('upd.err_title'), testoErrore(e)));
+  };
+  $('#agg-dopo').onclick = () => d.close();
+  $('#agg-salta').onclick = async () => {
+    d.close();
+    if (archivioChiuso()) return;
+    dati.impostazioni.aggSaltata = r.ultima;
+    await salvaDati();
+  };
+  d.showModal();
+}
 
 async function passwordAttualeGiusta() {
   const v = $('#i-vecchia').value;
