@@ -18,6 +18,8 @@ pub struct Programma {
     pub agente: &'static str,
     /// Variabile d'ambiente che, se c'è, sostituisce l'indirizzo del controllo (per le prove).
     pub variabile: &'static str,
+    /// Repository su GitHub: `fribbynetwork/CmdRack`.
+    pub repo: &'static str,
 }
 
 /// Indirizzo del file con la versione.
@@ -34,6 +36,18 @@ pub fn pagina(p: &Programma, lingua: &str) -> String {
         format!("https://www.daticloud.it/{}/", p.nome)
     } else {
         format!("https://en.daticloud.it/{}/", p.nome)
+    }
+}
+
+/// Gli indirizzi che l'interfaccia può aprire, per nome: la finestra non ne passa mai uno suo.
+/// `pagina` (download su daticloud.it), `licenza`, `codice` (GitHub), `network` (fribbynetwork.net).
+pub fn sito(p: &Programma, chiave: &str, lingua: &str) -> Option<String> {
+    match chiave {
+        "pagina" => Some(pagina(p, lingua)),
+        "licenza" => Some(format!("https://github.com/{}/blob/main/LICENSE", p.repo)),
+        "codice" => Some(format!("https://github.com/{}", p.repo)),
+        "network" => Some("https://www.fribbynetwork.net/".into()),
+        _ => None,
     }
 }
 
@@ -128,8 +142,11 @@ mod tests {
 
     #[test]
     fn pagine() {
-        let p = Programma { nome: "cmdrack", agente: "CmdRack", variabile: "X" };
+        let p = Programma { nome: "cmdrack", agente: "CmdRack", variabile: "X", repo: "fribbynetwork/CmdRack" };
         assert_eq!(pagina(&p, "it"), "https://www.daticloud.it/cmdrack/");
         assert_eq!(pagina(&p, "en"), "https://en.daticloud.it/cmdrack/");
+        assert_eq!(sito(&p, "licenza", "it").unwrap(), "https://github.com/fribbynetwork/CmdRack/blob/main/LICENSE");
+        assert_eq!(sito(&p, "network", "en").unwrap(), "https://www.fribbynetwork.net/");
+        assert!(sito(&p, "https://altro.example", "it").is_none());
     }
 }

@@ -1,7 +1,7 @@
 {
   "name": "cmdrack",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "CmdRack: SSH machines, a rack of saved and quick commands, an encrypted vault",
   "scripts": {
     "tauri": "tauri",

@@ -1710,6 +1710,7 @@ async function apriImpostazioni() {
   $('#i-tema').value = dati.impostazioni.tema || 'auto';
   $('#i-agg').checked = dati.impostazioni.aggiornamenti !== false;
   $('#i-agg-esito').textContent = t('upd.version', sistemaInfo.versione || '');
+  document.querySelectorAll('.versione-programma').forEach((e) => { e.textContent = sistemaInfo.versione || ''; });
   try {
     const info = await invoke('vault_info');
     $('#i-archivio').textContent = `${info.percorso} (${(info.dimensione / 1048576).toFixed(0)} MB) · ${sistemaInfo.portatile ? t('set.portable') : t('set.standard')}`;
@@ -1795,7 +1796,7 @@ function mostraAggiornamento(r) {
   $('#agg-testo').textContent = t('upd.text', r.ultima, r.attuale);
   $('#agg-scarica').onclick = () => {
     d.close();
-    invoke('aggiornamento_apri', { lingua }).catch((e) => avviso(t('upd.err_title'), testoErrore(e)));
+    invoke('apri_sito', { chiave: 'pagina', lingua }).catch((e) => avviso(t('upd.err_title'), testoErrore(e)));
   };
   $('#agg-dopo').onclick = () => d.close();
   $('#agg-salta').onclick = async () => {
@@ -2027,3 +2028,11 @@ $('#cr-svuota').addEventListener('click', async () => {
   try { sistemaInfo = await invoke('sistema'); } catch (_) { /* si resta sui valori predefiniti */ }
   await mostraBlocco();
 })();
+
+// Link delle Informazioni: al Rust va solo il nome dell'indirizzo, gli indirizzi sono scritti lì
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('[data-sito]');
+  if (!a) return;
+  ev.preventDefault();
+  invoke('apri_sito', { chiave: a.dataset.sito, lingua }).catch(() => {});
+});

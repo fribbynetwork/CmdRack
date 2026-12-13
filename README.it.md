@@ -115,4 +115,4 @@ src-tauri/src/main.rs` per rincorporarli.
 
 ## Licenza
 
-GPL-3.0-or-later. Vedi [LICENSE](LICENSE). xterm.js è MIT (vedi `src/vendor`). Le dipendenze Rust sono MIT o Apache-2.0.
+© 2026 [fribbynetwork](https://www.fribbynetwork.net/). GPL-3.0-or-later: vedi [LICENSE](LICENSE). xterm.js è MIT (vedi `src/vendor`). Le dipendenze Rust sono MIT o Apache-2.0.

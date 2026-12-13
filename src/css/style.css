@@ -500,3 +500,11 @@ dialog label.passo-continua { margin: 0; padding: 0; white-space: nowrap; font-s
 
 /* L attributo hidden vale sempre, anche sugli elementi con un display proprio */
 [hidden] { display: none !important; }
+
+/* Informazioni: nome, licenza, link e «Made in Bologna» come nei siti del network */
+.info-programma { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--testo2); }
+.info-programma b { color: var(--testo); font-size: 14px; }
+.info-programma a { color: var(--accento-fg); text-decoration: none; }
+.info-programma a:hover { text-decoration: underline; }
+.info-programma .fatto { display: flex; align-items: center; gap: 5px; }
+.info-programma .fatto img { width: 16px; height: 16px; }

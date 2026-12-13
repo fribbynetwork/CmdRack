@@ -112,4 +112,4 @@ Tests of the vault: `cd src-tauri && cargo test`. After editing only files under
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). xterm.js is MIT (see `src/vendor`). Rust dependencies are MIT or Apache-2.0.
+© 2026 [fribbynetwork](https://www.fribbynetwork.net/). GPL-3.0-or-later: see [LICENSE](LICENSE). xterm.js is MIT (see `src/vendor`). Rust dependencies are MIT or Apache-2.0.

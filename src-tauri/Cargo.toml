@@ -1,9 +1,9 @@
 [package]
 name = "cmdrack"
-version = "0.1.0"
+version = "0.1.1"
 description = "CmdRack: SSH machines, a rack of saved and quick commands, an encrypted vault"
 license = "GPL-3.0-or-later"
-authors = ["CmdRack contributors"]
+authors = ["fribbynetwork"]
 edition = "2021"
 
 [build-dependencies]
