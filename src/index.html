@@ -79,7 +79,10 @@
 <!-- Edit or create a saved command -->
 <dialog id="editor">
   <form id="editor-form" method="dialog" autocomplete="off">
-    <h2 id="editor-titolo"></h2>
+    <div class="testata">
+      <h2 id="editor-titolo"></h2>
+      <span class="x-chiudi" role="button" data-come="e-annulla" data-i18n-title="dlg.close">✕</span>
+    </div>
     <div class="griglia-due">
       <label><span data-i18n="ed.name"></span>
         <input id="e-nome" type="text" required data-i18n-ph="ed.name_ph">
@@ -178,7 +181,10 @@
 <!-- Edit or create a machine -->
 <dialog id="macchina">
   <form id="m-form" method="dialog" autocomplete="off">
-    <h2 id="m-titolo"></h2>
+    <div class="testata">
+      <h2 id="m-titolo"></h2>
+      <span class="x-chiudi" role="button" data-come="m-annulla" data-i18n-title="dlg.close">✕</span>
+    </div>
     <div class="griglia-due">
       <label><span data-i18n="ed.name"></span>
         <input id="m-nome" type="text" required data-i18n-ph="ma.name_ph">
@@ -244,7 +250,10 @@
 
 <!-- Manage quick commands -->
 <dialog id="rapidi-gestione">
-  <h2 data-i18n="qk.title"></h2>
+  <div class="testata">
+    <h2 data-i18n="qk.title"></h2>
+    <span class="x-chiudi" role="button" data-come="qk-chiudi" data-i18n-title="dlg.close">✕</span>
+  </div>
   <section class="imp">
     <div class="titolo-riga">
       <h3 data-i18n="qk.mine"></h3>
@@ -265,7 +274,10 @@
 <!-- Edit a quick command -->
 <dialog id="rapido-editor">
   <form id="qe-form" method="dialog" autocomplete="off">
-    <h2 id="qe-titolo"></h2>
+    <div class="testata">
+      <h2 id="qe-titolo"></h2>
+      <span class="x-chiudi" role="button" data-come="qe-annulla" data-i18n-title="dlg.close">✕</span>
+    </div>
     <label><span data-i18n="ed.name"></span>
       <input id="qe-nome" type="text" required data-i18n-ph="qk.name_ph">
     </label>
@@ -301,7 +313,10 @@
 <!-- Values for the {{placeholders}} of a quick command -->
 <dialog id="segnaposto">
   <form id="sp-form" method="dialog" autocomplete="off">
-    <h2 id="sp-titolo"></h2>
+    <div class="testata">
+      <h2 id="sp-titolo"></h2>
+      <span class="x-chiudi" role="button" data-come="sp-annulla" data-i18n-title="dlg.close">✕</span>
+    </div>
     <div id="sp-campi"></div>
     <div class="editor-azioni">
       <span class="spazio"></span>
@@ -313,7 +328,10 @@
 
 <!-- Settings -->
 <dialog id="impostazioni">
-  <h2 data-i18n="set.title"></h2>
+  <div class="testata">
+    <h2 data-i18n="set.title"></h2>
+    <span class="x-chiudi" role="button" data-come="i-chiudi" data-i18n-title="dlg.close">✕</span>
+  </div>
   <section class="imp">
     <div class="griglia-due">
       <label><span data-i18n="set.lang"></span>
@@ -403,7 +421,10 @@
 <!-- Import commands from a file -->
 <dialog id="importa">
   <form id="importa-form" method="dialog">
-    <h2 data-i18n="imp.title"></h2>
+    <div class="testata">
+      <h2 data-i18n="imp.title"></h2>
+      <span class="x-chiudi" role="button" data-come="imp-annulla" data-i18n-title="dlg.close">✕</span>
+    </div>
     <p id="imp-descrizione"></p>
     <p class="imp-avviso" data-i18n="imp.warning"></p>
     <div id="imp-macchine"></div>
@@ -421,7 +442,10 @@
 <!-- Confirmation / message -->
 <dialog id="conferma">
   <form method="dialog">
-    <h2 id="c-titolo"></h2>
+    <div class="testata">
+      <h2 id="c-titolo"></h2>
+      <span class="x-chiudi" role="button" data-come="c-no" data-i18n-title="dlg.close">✕</span>
+    </div>
     <p id="c-testo"></p>
     <div class="editor-azioni">
       <span class="spazio"></span>
@@ -433,7 +457,10 @@
 
 <!-- New version -->
 <dialog id="aggiorna">
-  <h2 data-i18n="upd.title"></h2>
+  <div class="testata">
+    <h2 data-i18n="upd.title"></h2>
+    <span class="x-chiudi" role="button" data-come="agg-dopo" data-i18n-title="dlg.close">✕</span>
+  </div>
   <p id="agg-testo" class="testo-lungo"></p>
   <div class="editor-azioni">
     <span class="spazio"></span>
@@ -445,7 +472,10 @@
 
 <!-- History -->
 <dialog id="cronologia">
-  <h2 data-i18n="hist.title"></h2>
+  <div class="testata">
+    <h2 data-i18n="hist.title"></h2>
+    <span class="x-chiudi" role="button" data-come="cr-chiudi" data-i18n-title="dlg.close">✕</span>
+  </div>
   <div id="cr-elenco"></div>
   <div class="editor-azioni">
     <button id="cr-svuota" type="button" class="pericolo" data-i18n="hist.clear"></button>

@@ -259,6 +259,15 @@ setInterval(() => {
 
 // ============================================================ finestre di dialogo
 
+// La X in alto a destra fa come il pulsante indicato in data-come («Chiudi», «Annulla» o «Più tardi»)
+document.addEventListener('click', (e) => {
+  const x = e.target.closest('.x-chiudi');
+  if (!x) return;
+  const pulsante = document.getElementById(x.dataset.come);
+  if (pulsante) pulsante.click(); else x.closest('dialog').close();
+});
+
+
 /** Domanda con «Conferma» e «Annulla»: restituisce true o false */
 function chiedi(titolo, testo, etichetta = t('dlg.confirm')) {
   return new Promise((risolvi) => {

@@ -407,6 +407,18 @@ dialog label.casella input { width: auto; margin: 0; }
 #i-messaggio.ok { color: var(--ok); }
 #i-messaggio.errore { color: var(--errore); }
 dialog { overflow-y: auto; }
+/* titolo con la X: resta in alto anche quando la finestra scorre (lo spazio in alto è nella testata) */
+dialog { padding-top: 0; }
+.testata {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  margin: 0 -24px 14px; padding: 18px 24px 10px; background: var(--pannello); border-bottom: 1px solid var(--bordo);
+}
+.testata h2 { flex: 1; margin: 0; }
+.x-chiudi {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; user-select: none;
+  font-size: 17px; line-height: 1; color: var(--testo2); border: 1px solid transparent; border-radius: 7px;
+}
+.x-chiudi:hover { color: var(--testo); border-color: var(--accento); }
 
 /* ---------- menu «Nuovo» ---------- */
 .barra-testa { position: relative; }
