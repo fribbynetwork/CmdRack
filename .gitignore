@@ -10,3 +10,9 @@ EBWebView/
 webview/
 lavoro/
 portable
+# Pacchetto Flatpak: eseguibile copiato dalla build e cartelle di flatpak-builder
+flatpak/ingresso/
+.flatpak-builder/
+/archivio/
+/costruzione/
+*.flatpak

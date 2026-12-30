@@ -4,6 +4,7 @@
 
 mod aggiorna;
 mod finestra;
+mod flatpak;
 mod ssh;
 mod sync;
 mod vault;
@@ -40,6 +41,8 @@ const SISTEMA: &str = "linux";
 struct Esecuzione {
     pid: u32,
     stdin: Option<ChildStdin>,
+    /// Solo nel Flatpak: il file con il numero del processo sul computer (`pid` è quello di flatpak-spawn)
+    file_pid: Option<PathBuf>,
 }
 
 #[derive(Default)]
@@ -177,23 +180,32 @@ fn trova_nel_path(nome: &str) -> bool {
 }
 
 /// Informazioni per l'interfaccia: sistema operativo e programmi con cui si possono eseguire i comandi locali
-#[tauri::command]
+#[tauri::command(async)]
 fn sistema(app: AppHandle) -> serde_json::Value {
     let candidati: &[&str] = if cfg!(windows) {
         &["powershell", "pwsh"]
     } else {
         &["bash", "zsh", "sh", "pwsh"]
     };
-    let shell: Vec<&str> = candidati
-        .iter()
-        .copied()
-        .filter(|s| *s == "powershell" || trova_nel_path(s))
-        .collect();
+    let shell: Vec<String> = if flatpak::attivo() {
+        // Quelle del computer, non quelle della sandbox. Se non si può chiedere restano le due che ci sono quasi
+        // sempre: chi prova a usarle legge quale permesso manca
+        flatpak::presenti(candidati)
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| vec!["bash".into(), "sh".into()])
+    } else {
+        candidati
+            .iter()
+            .filter(|s| **s == "powershell" || trova_nel_path(s))
+            .map(|s| s.to_string())
+            .collect()
+    };
     serde_json::json!({
         "versione": app.package_info().version.to_string(),
         "sistema": SISTEMA,
         "shell": shell,
         "portatile": modo_portatile(),
+        "flatpak": flatpak::attivo(),
         "cartella": cartella_dati_app().to_string_lossy(),
     })
 }
@@ -320,7 +332,9 @@ fn vault_backup(app: AppHandle, stato: State<Stato>) -> Result<Option<String>, S
         return Ok(None);
     };
     let dest = dest.into_path().map_err(|e| e.to_string())?;
-    std::fs::copy(percorso_archivio(), &dest).map_err(|e| e.to_string())?;
+    // Si legge e si riscrive: copiare anche i permessi può non riuscire sui file scelti da un Flatpak
+    let contenuto = std::fs::read(percorso_archivio()).map_err(|e| e.to_string())?;
+    std::fs::write(&dest, contenuto).map_err(|e| e.to_string())?;
     Ok(Some(dest.to_string_lossy().into_owned()))
 }
 
@@ -448,7 +462,10 @@ fn esegui(
     let interprete = scegli_interprete(&shell)?;
 
     let cwd = if cartella.trim().is_empty() { home_utente() } else { PathBuf::from(cartella.trim()) };
-    if !cwd.is_dir() {
+    let fuori = flatpak::attivo();
+    if fuori {
+        flatpak::controlla(&cwd, interprete.exe)?;
+    } else if !cwd.is_dir() {
         return Err(errore("cartella_mancante", &[&cwd.display().to_string()]));
     }
 
@@ -471,13 +488,16 @@ fn esegui(
     };
     std::fs::write(&file, contenuto).map_err(|e| errore("script_non_preparato", &[&e.to_string()]))?;
 
-    let mut cmd = Command::new(interprete.exe);
-    cmd.args(&interprete.args)
-        .arg(&file)
-        .current_dir(&cwd)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    let file_pid = fuori.then(|| file.with_extension("pid"));
+    let mut cmd = if let Some(fp) = &file_pid {
+        let _ = std::fs::remove_file(fp);
+        flatpak::comando(&cwd, fp, interprete.exe, &interprete.args, &file)
+    } else {
+        let mut c = Command::new(interprete.exe);
+        c.args(&interprete.args).arg(&file).current_dir(&cwd);
+        c
+    };
+    cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
     // Un gruppo di processi a sé: così «Ferma» chiude anche quello che lo script ha avviato
@@ -500,7 +520,7 @@ fn esegui(
     let stdin = figlio.stdin.take();
     let out = figlio.stdout.take().ok_or("stdout")?;
     let err = figlio.stderr.take().ok_or("stderr")?;
-    stato.attive.lock().unwrap().insert(id.clone(), Esecuzione { pid, stdin });
+    stato.attive.lock().unwrap().insert(id.clone(), Esecuzione { pid, stdin, file_pid: file_pid.clone() });
 
     let vivi = Arc::new(AtomicUsize::new(2));
     {
@@ -521,6 +541,9 @@ fn esegui(
         }
         attive.lock().unwrap().remove(&id);
         let _ = std::fs::remove_file(&file);
+        if let Some(fp) = &file_pid {
+            let _ = std::fs::remove_file(fp);
+        }
         let codice = esito.ok().and_then(|s| s.code());
         let _ = app.emit(
             "fine",
@@ -570,6 +593,16 @@ fn uccidi(pid: u32) {
     }
 }
 
+/// Come `uccidi`, ma nel Flatpak chiude prima il processo vero, che sta fuori dalla sandbox
+fn uccidi_esecuzione(pid: u32, file_pid: Option<PathBuf>) {
+    if let Some(fp) = file_pid {
+        if flatpak::ferma(&fp) {
+            return;
+        }
+    }
+    uccidi(pid);
+}
+
 /// Ferma un comando locale, o chiude il collegamento a una macchina
 #[tauri::command(async)]
 fn ferma(stato: State<Stato>, id: String) -> Result<(), String> {
@@ -577,10 +610,10 @@ fn ferma(stato: State<Stato>, id: String) -> Result<(), String> {
         let _ = tx.send(ssh::Cmd::Chiudi);
         return Ok(());
     }
-    let pid = stato.attive.lock().unwrap().get(&id).map(|e| e.pid);
-    match pid {
-        Some(p) => {
-            uccidi(p);
+    let trovata = stato.attive.lock().unwrap().get(&id).map(|e| (e.pid, e.file_pid.clone()));
+    match trovata {
+        Some((pid, file_pid)) => {
+            uccidi_esecuzione(pid, file_pid);
             Ok(())
         }
         None => Err(errore("non_in_esecuzione", &[])),
@@ -655,9 +688,10 @@ fn ferma_tutto(stato: &Stato) {
     for tx in stato.ssh.lock().unwrap().values() {
         let _ = tx.send(ssh::Cmd::Chiudi);
     }
-    let pids: Vec<u32> = stato.attive.lock().unwrap().values().map(|e| e.pid).collect();
-    for p in pids {
-        uccidi(p);
+    let attive: Vec<(u32, Option<PathBuf>)> =
+        stato.attive.lock().unwrap().values().map(|e| (e.pid, e.file_pid.clone())).collect();
+    for (pid, file_pid) in attive {
+        uccidi_esecuzione(pid, file_pid);
     }
 }
 
@@ -679,6 +713,11 @@ fn main() {
             #[cfg(any(windows, target_os = "linux"))]
             if modo_portatile() {
                 finestra = finestra.data_directory(cartella_dati_app().join(if cfg!(windows) { "" } else { "webview" }));
+            }
+            // Su Linux il motore web non fa leggere e scrivere gli appunti se non glielo si permette
+            #[cfg(target_os = "linux")]
+            {
+                finestra = finestra.enable_clipboard_access();
             }
             finestra::apri(finestra, cartella_dati_app())?;
             Ok(())

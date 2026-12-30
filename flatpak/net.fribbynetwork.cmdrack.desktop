@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=CmdRack
+Comment=SSH machines and saved commands in an encrypted vault
+Comment[it]=Macchine SSH e comandi salvati in un archivio cifrato
+Comment[es]=Máquinas SSH y comandos guardados en un almacén cifrado
+Comment[fr]=Machines SSH et commandes enregistrées dans une archive chiffrée
+Comment[de]=SSH-Maschinen und gespeicherte Befehle in einem verschlüsselten Archiv
+Comment[nl]=SSH-machines en opgeslagen commando’s in een versleuteld archief
+Exec=CmdRack
+Icon=net.fribbynetwork.cmdrack
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=ssh;terminal;command;script;sync;server;
+Keywords[it]=ssh;terminale;comando;script;sincronizzazione;server;
+Keywords[es]=ssh;terminal;comando;script;sincronización;servidor;
+Keywords[fr]=ssh;terminal;commande;script;synchronisation;serveur;
+Keywords[de]=ssh;Terminal;Befehl;Skript;Synchronisierung;Server;
+Keywords[nl]=ssh;terminal;commando;script;synchronisatie;server;
+StartupWMClass=CmdRack

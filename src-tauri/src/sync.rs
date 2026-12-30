@@ -11,7 +11,7 @@
 //! Conta solo il sistema della macchina di arrivo (Linux, con `tar`, `find` e `sha256sum`).
 
 use crate::ssh::{self, Cmd, Gestore, Macchina, Sessioni};
-use crate::{errore, estrai_utf8, Fine, Uscita};
+use crate::{errore, estrai_utf8, flatpak, Fine, Uscita};
 use flate2::{write::GzEncoder, Compression};
 use russh::client::Handle;
 use russh::{ChannelMsg, Disconnect};
@@ -332,6 +332,14 @@ async fn lavora(
     risposte: &mut UnboundedReceiver<String>,
 ) -> Result<(), String> {
     let locale = PathBuf::from(opz.locale.trim());
+    let mut escludi = opz.escludi.clone();
+    if flatpak::attivo() {
+        let nascoste = flatpak::controlla_sincronizzazione(&locale, &crate::home_utente())?;
+        if !nascoste.is_empty() {
+            msg(app, id, "sync_nascoste", &[&nascoste.join(", ")]);
+        }
+        escludi.extend(nascoste);
+    }
     if !locale.is_dir() {
         return Err(errore("sync_locale_mancante", &[&opz.locale]));
     }
@@ -342,10 +350,10 @@ async fn lavora(
 
     // 1. file locali
     msg(app, id, "sync_scan", &[&opz.locale]);
-    let (escludi, base) = (opz.escludi.clone(), locale.clone());
+    let (modelli, base) = (escludi.clone(), locale.clone());
     let locali: Vec<Locale> = tokio::task::spawn_blocking(move || {
         let mut v = Vec::new();
-        visita(&base, &base, &escludi, &mut v).map(|_| v)
+        visita(&base, &base, &modelli, &mut v).map(|_| v)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -372,7 +380,7 @@ async fn lavora(
     }
     let nomi_locali: HashSet<&str> = locali.iter().map(|f| f.rel.as_str()).collect();
     let mut da_cancellare: Vec<&String> = if opz.elimina {
-        remoti.keys().filter(|r| !nomi_locali.contains(r.as_str()) && !escluso(r, &opz.escludi)).collect()
+        remoti.keys().filter(|r| !nomi_locali.contains(r.as_str()) && !escluso(r, &escludi)).collect()
     } else {
         Vec::new()
     };
@@ -531,7 +539,19 @@ fn conferma(risposta: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::conferma;
+    use super::{conferma, escluso};
+
+    /// I percorsi aggiunti dal Flatpak valgono per quella cartella e basta
+    #[test]
+    fn esclusione_delle_cartelle_nascoste() {
+        let m = [".var/app".to_string(), ".local/share/flatpak".to_string()];
+        for si in [".var/app", ".var/app/org.altro/data/x", ".local/share/flatpak/repo/config"] {
+            assert!(escluso(si, &m), "{si}");
+        }
+        for no in ["app/x", "sito/app/index.php", ".var/altro", ".local/share/flatpak-mio/x", "b/.var/app/x"] {
+            assert!(!escluso(no, &m), "{no}");
+        }
+    }
 
     #[test]
     fn risposte_alla_conferma() {

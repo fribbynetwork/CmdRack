@@ -74,12 +74,60 @@ version a window offers **Download** (it opens the program's page on daticloud.i
 and never taken from the answer), **Later** or **Skip this version**. To update, put the new program in place of the
 old one: the vault is kept. The check can be turned off in Settings, where there is also **Check now**.
 
+## Linux: AppImage, .deb or Flatpak
+
+The Flatpak works on every distribution that has `flatpak` (Linux Mint already does) and can be installed in two ways.
+In both cases the GNOME runtime comes from Flathub the first time.
+
+- **From the daticloud.it repository**, signed: new versions arrive with the updates of your other programs or with
+  `flatpak update`.
+
+  ```bash
+  flatpak install https://flatpak.daticloud.it/cmdrack.flatpakref
+  ```
+
+- **From the `.flatpak` file** on the releases page: open it with your software manager or with the command below. It
+  does not update by itself: for a new version, download and open the new file.
+
+  ```bash
+  flatpak install ./CmdRack_0.1.3_x86_64.flatpak
+  ```
+
+**This Flatpak is not isolated from the computer.** To run the commands saved for “this computer” it has the
+`org.freedesktop.Flatpak` permission: it can start any program with your rights, outside the sandbox, as the AppImage
+and the `.deb` do. It also sees your files, for the folders to sync. If you only use SSH machines and folder sync you
+can take away the permission to run commands; the rest keeps working:
+
+```bash
+flatpak override --user --no-talk-name=org.freedesktop.Flatpak net.fribbynetwork.cmdrack
+```
+
+To give it back, use the same command with `--talk-name` instead of `--no-talk-name`. In both cases close CmdRack and
+open it again.
+
+Some folders are not visible to the package and folder sync takes this into account:
+
+- `/tmp` and the system folders are its own, separate from those of the computer: CmdRack says so and stops;
+- a folder in `/var`, such as `/var/www`, needs one more permission:
+  `flatpak override --user --filesystem=/var/www net.fribbynetwork.cmdrack`;
+- `~/.var/app` and `~/.local/share/flatpak` stay hidden: when you sync your home, CmdRack tells you, does not send them
+  and does not delete them on the machine.
+
+To move from the AppImage or the `.deb` to the Flatpak, with the program closed and before creating a new vault, copy
+your `cmdrack.dat`:
+
+```bash
+mkdir -p ~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack
+cp -n ~/.local/share/cmdrack/cmdrack.dat ~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack/
+```
+
 ## Where the data is
 
 | System | Data |
 | --- | --- |
 | Windows | next to the program (`cmdrack.dat`, `finestra.json`, `EBWebView\`, `lavoro\`) |
 | Linux, macOS | `~/.local/share/cmdrack` and `~/Library/Application Support/CmdRack`; or next to the program if an empty file named `portable` sits beside it (for an AppImage: beside the `.AppImage`) |
+| Flatpak | `~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack` |
 
 Everything lives in `cmdrack.dat` (the vault). `lavoro` holds the scripts being run and is emptied at every start.
 

@@ -57,7 +57,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Prove dell'archivio cifrato
+      - name: Prove (archivio cifrato, comandi nel Flatpak, finestra, aggiornamenti)
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Compila
@@ -69,9 +69,73 @@ jobs:
           path: ${{ matrix.file }}
           if-no-files-found: error
 
+  # Il pacchetto Flatpak: l'eseguibile del .deb sopra il runtime GNOME (flatpak/*.yml). Non è firmato: la firma e
+  # l'archivio con gli aggiornamenti si fanno sul server di daticloud.it, la chiave non sta su GitHub.
+  # Parte anche se è fallito solo macOS, per poterlo provare; la release invece vuole tutto riuscito.
+  flatpak:
+    if: ${{ !cancelled() && github.server_url == 'https://github.com' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      ID: net.fribbynetwork.cmdrack
+      FLATHUB: https://dl.flathub.org/repo/flathub.flatpakrepo
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: cmdrack-linux
+          path: linux
+
+      - name: Strumenti
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder appstream desktop-file-utils dbus xvfb
+          # Ubuntu 24.04 blocca gli spazi dei nomi degli utenti, che servono alla sandbox di flatpak
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          flatpak remote-add --user --if-not-exists flathub "$FLATHUB"
+
+      - name: Controlla versione e dati
+        run: |
+          VERSIONE="$(jq -r .version src-tauri/tauri.conf.json)"
+          echo "VERSIONE=$VERSIONE" >> "$GITHUB_ENV"
+          grep -q "<release version=\"$VERSIONE\"" "flatpak/$ID.metainfo.xml" ||
+            { echo "::error::Manca la versione $VERSIONE in flatpak/$ID.metainfo.xml"; exit 1; }
+          desktop-file-validate "flatpak/$ID.desktop"
+          appstreamcli validate --no-net "flatpak/$ID.metainfo.xml"
+
+      - name: Crea il pacchetto
+        run: |
+          dpkg-deb -x "$(find linux -name '*.deb' | head -1)" deb
+          install -Dm755 deb/usr/bin/CmdRack flatpak/ingresso/CmdRack
+          flatpak-builder --user --install-deps-from=flathub --default-branch=stable --force-clean \
+            --repo=archivio costruzione "flatpak/$ID.yml"
+          flatpak build-bundle --runtime-repo="$FLATHUB" archivio \
+            "CmdRack_${VERSIONE}_x86_64.flatpak" "$ID" stable
+
+      # Si installa e resta aperto 20 secondi (124 = l'ha chiuso timeout): se manca una libreria si chiude subito
+      - name: Prova il pacchetto
+        run: |
+          flatpak install --user -y --noninteractive "./CmdRack_${VERSIONE}_x86_64.flatpak"
+          flatpak info --user --show-permissions "$ID"
+          esito=0
+          timeout 20 xvfb-run -a dbus-run-session -- flatpak run "$ID" || esito=$?
+          if [ "$esito" != 124 ]; then echo "::error::Il pacchetto Flatpak si è chiuso da solo (codice $esito)"; exit 1; fi
+
+      # I comandi locali girano fuori dalla sandbox: avvio, risposte, codice di uscita e «Ferma»
+      - name: Prova i comandi sul computer
+        run: dbus-run-session -- flatpak run --command=sh "$ID" "$PWD/flatpak/prova-host.sh"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: cmdrack-flatpak
+          path: '*.flatpak'
+          if-no-files-found: error
+
   release:
     if: github.server_url == 'https://github.com' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, flatpak]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,10 +144,16 @@ jobs:
         with:
           path: file
 
-      # In bozza: si controlla e si pubblica a mano dalla pagina «Releases».
+      # I file con nomi senza spazi (GitHub li cambierebbe in punti) e l'elenco SHA256SUMS, che Simple Hash
+      # Check sa controllare. In bozza: si controlla e si pubblica a mano dalla pagina «Releases».
       - name: Prepara la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          find file -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' \) -print0 |
-            xargs -0 gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "CmdRack $GITHUB_REF_NAME" --generate-notes
+          mkdir uscita
+          find file -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.flatpak' -o -name '*.dmg' \) -print0 |
+            while IFS= read -r -d '' f; do n="$(basename "$f")"; cp "$f" "uscita/${n// /}"; done
+          cd uscita
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "CmdRack $GITHUB_REF_NAME" --generate-notes *

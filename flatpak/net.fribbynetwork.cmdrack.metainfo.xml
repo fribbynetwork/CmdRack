@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<!-- La scheda che si vede nei gestori dei programmi. A ogni versione nuova va aggiunta la sua riga in «releases»
+     (la build si ferma se manca). -->
+<component type="desktop-application">
+  <id>net.fribbynetwork.cmdrack</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>CmdRack</name>
+  <summary>SSH machines and saved commands in an encrypted vault</summary>
+  <summary xml:lang="it">Macchine SSH e comandi salvati in un archivio cifrato</summary>
+  <summary xml:lang="es">Máquinas SSH y comandos guardados en un almacén cifrado</summary>
+  <summary xml:lang="fr">Machines SSH et commandes enregistrées dans une archive chiffrée</summary>
+  <summary xml:lang="de">SSH-Maschinen und gespeicherte Befehle in einem verschlüsselten Archiv</summary>
+  <summary xml:lang="nl">SSH-machines en opgeslagen commando’s in een versleuteld archief</summary>
+  <developer id="net.fribbynetwork">
+    <name>fribbynetwork</name>
+  </developer>
+  <description>
+    <p>CmdRack keeps in one place your SSH machines and the commands you are tired of retyping, protected by a password.</p>
+    <p xml:lang="it">CmdRack tiene in un solo posto le macchine SSH e i comandi che sei stanco di riscrivere, protetti da una password.</p>
+    <p xml:lang="es">CmdRack guarda en un solo lugar tus máquinas SSH y los comandos que estás cansado de reescribir, protegidos por una contraseña.</p>
+    <p xml:lang="fr">CmdRack réunit au même endroit vos machines SSH et les commandes que vous en avez assez de retaper, protégées par un mot de passe.</p>
+    <p xml:lang="de">CmdRack bewahrt deine SSH-Maschinen und die Befehle, die du nicht immer wieder eintippen willst, an einem Ort auf, geschützt durch ein Passwort.</p>
+    <p xml:lang="nl">CmdRack bewaart je SSH-machines en de commando’s die je niet steeds opnieuw wilt typen op één plek, beschermd met een wachtwoord.</p>
+    <ul>
+      <li>SSH terminal in tabs, with quick command buttons</li>
+      <li xml:lang="it">Terminale SSH in schede, con bottoni per i comandi rapidi</li>
+      <li xml:lang="es">Terminal SSH en pestañas, con botones para los comandos rápidos</li>
+      <li xml:lang="fr">Terminal SSH en onglets, avec des boutons pour les commandes rapides</li>
+      <li xml:lang="de">SSH-Terminal in Tabs, mit Schaltflächen für Schnellbefehle</li>
+      <li xml:lang="nl">SSH-terminal in tabbladen, met knoppen voor snelle commando’s</li>
+      <li>Saved commands to run on this computer or on a machine, also one after another</li>
+      <li xml:lang="it">Comandi salvati da eseguire su questo computer o su una macchina, anche uno dopo l’altro</li>
+      <li xml:lang="es">Comandos guardados para ejecutar en este ordenador o en una máquina, también uno tras otro</li>
+      <li xml:lang="fr">Commandes enregistrées à exécuter sur cet ordinateur ou sur une machine, y compris à la suite</li>
+      <li xml:lang="de">Gespeicherte Befehle, die auf diesem Computer oder auf einer Maschine laufen, auch nacheinander</li>
+      <li xml:lang="nl">Opgeslagen commando’s om op deze computer of op een machine uit te voeren, ook na elkaar</li>
+      <li>Folder synchronization over SSH: only new or changed files are sent</li>
+      <li xml:lang="it">Sincronizzazione di una cartella via SSH: partono solo i file nuovi o cambiati</li>
+      <li xml:lang="es">Sincronización de una carpeta por SSH: solo se envían los archivos nuevos o modificados</li>
+      <li xml:lang="fr">Synchronisation d’un dossier par SSH : seuls les fichiers nouveaux ou modifiés sont envoyés</li>
+      <li xml:lang="de">Ordnersynchronisierung über SSH: Nur neue oder geänderte Dateien werden gesendet</li>
+      <li xml:lang="nl">Mapsynchronisatie via SSH: alleen nieuwe of gewijzigde bestanden worden verzonden</li>
+      <li>Passwords and private keys encrypted with AES-256-GCM</li>
+      <li xml:lang="it">Password e chiavi private cifrate con AES-256-GCM</li>
+      <li xml:lang="es">Contraseñas y claves privadas cifradas con AES-256-GCM</li>
+      <li xml:lang="fr">Mots de passe et clés privées chiffrés avec AES-256-GCM</li>
+      <li xml:lang="de">Passwörter und private Schlüssel mit AES-256-GCM verschlüsselt</li>
+      <li xml:lang="nl">Wachtwoorden en privésleutels versleuteld met AES-256-GCM</li>
+    </ul>
+    <p>This package can run programs on your computer outside the sandbox: it needs this for the commands you save.</p>
+    <p xml:lang="it">Questo pacchetto può eseguire programmi sul tuo computer fuori dalla sandbox: gli serve per i comandi che salvi.</p>
+    <p xml:lang="es">Este paquete puede ejecutar programas en tu ordenador fuera del entorno aislado: lo necesita para los comandos que guardas.</p>
+    <p xml:lang="fr">Ce paquet peut exécuter des programmes sur votre ordinateur hors du bac à sable : il en a besoin pour les commandes que vous enregistrez.</p>
+    <p xml:lang="de">Dieses Paket kann auf deinem Computer Programme außerhalb der Sandbox ausführen: Das braucht es für die Befehle, die du speicherst.</p>
+    <p xml:lang="nl">Dit pakket kan programma’s op je computer buiten de sandbox uitvoeren: dat is nodig voor de commando’s die je opslaat.</p>
+  </description>
+  <launchable type="desktop-id">net.fribbynetwork.cmdrack.desktop</launchable>
+  <url type="homepage">https://www.daticloud.it/cmdrack/</url>
+  <url type="bugtracker">https://github.com/fribbynetwork/CmdRack/issues</url>
+  <url type="vcs-browser">https://github.com/fribbynetwork/CmdRack</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#fde9b8</color>
+    <color type="primary" scheme_preference="dark">#5a3d06</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.3" date="2026-12-30"/>
+  </releases>
+</component>

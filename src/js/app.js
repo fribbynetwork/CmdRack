@@ -1802,7 +1802,7 @@ async function controllaAggiornamenti(manuale) {
 function mostraAggiornamento(r) {
   const d = $('#aggiorna');
   if (d.open) return;
-  $('#agg-testo').textContent = t('upd.text', r.ultima, r.attuale);
+  $('#agg-testo').textContent = t(sistemaInfo.flatpak ? 'upd.text_flatpak' : 'upd.text', r.ultima, r.attuale);
   $('#agg-scarica').onclick = () => {
     d.close();
     invoke('apri_sito', { chiave: 'pagina', lingua }).catch((e) => avviso(t('upd.err_title'), testoErrore(e)));

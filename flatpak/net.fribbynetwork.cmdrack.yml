@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Il pacchetto Flatpak di CmdRack. Non compila niente: prende l'eseguibile già compilato per il
+# pacchetto .deb e lo mette sopra il runtime GNOME, che contiene WebKitGTK 4.1 e le altre librerie.
+# Lo usa .github/workflows/build.yml, che prima copia l'eseguibile in flatpak/ingresso/. A mano:
+#   flatpak-builder --user --install-deps-from=flathub --default-branch=stable --force-clean \
+#     --repo=archivio costruzione flatpak/net.fribbynetwork.cmdrack.yml
+id: net.fribbynetwork.cmdrack
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: CmdRack
+
+finish-args:
+  # Wayland dove c'è, altrimenti X11
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # Le macchine SSH e il numero dell'ultima versione, da daticloud.it
+  - --share=network
+  # Le cartelle da sincronizzare e quelle di lavoro si indicano con il percorso vero, che resta salvato nel comando
+  - --filesystem=host
+  # ATTENZIONE: con questo permesso il programma esegue comandi sul computer, fuori dalla sandbox (flatpak-spawn
+  # --host). Serve ai comandi locali, ma toglie di fatto l'isolamento del Flatpak. Chi non li usa può negarlo:
+  #   flatpak override --user --no-talk-name=org.freedesktop.Flatpak net.fribbynetwork.cmdrack
+  - --talk-name=org.freedesktop.Flatpak
+  # I dati stanno in ~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack
+
+build-options:
+  # L'eseguibile è già senza simboli
+  no-debuginfo: true
+  strip: false
+
+modules:
+  - name: cmdrack
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 CmdRack /app/bin/CmdRack
+      - install -Dm644 icona-32.png /app/share/icons/hicolor/32x32/apps/${FLATPAK_ID}.png
+      - install -Dm644 icona-128.png /app/share/icons/hicolor/128x128/apps/${FLATPAK_ID}.png
+      - install -Dm644 icona-256.png /app/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
+      - install -Dm644 icona-512.png /app/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+      - install -Dm644 ${FLATPAK_ID}.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml /app/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/${FLATPAK_ID}/LICENSE
+    sources:
+      - type: file
+        path: ingresso/CmdRack
+      - type: file
+        path: net.fribbynetwork.cmdrack.desktop
+      - type: file
+        path: net.fribbynetwork.cmdrack.metainfo.xml
+      - type: file
+        path: ../LICENSE
+      - type: file
+        path: ../src-tauri/icons/32x32.png
+        dest-filename: icona-32.png
+      - type: file
+        path: ../src-tauri/icons/128x128.png
+        dest-filename: icona-128.png
+      - type: file
+        path: ../src-tauri/icons/128x128@2x.png
+        dest-filename: icona-256.png
+      - type: file
+        path: ../src-tauri/icons/icon.png
+        dest-filename: icona-512.png

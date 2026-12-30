@@ -77,12 +77,60 @@ nel programma e mai preso dalla risposta), **Più tardi** o **Salta questa versi
 programma al posto del vecchio: l'archivio resta. Il controllo si spegne nelle Impostazioni, dove c'è anche
 **Controlla ora**.
 
+## Linux: AppImage, .deb o Flatpak
+
+Il Flatpak funziona su tutte le distribuzioni con `flatpak` (su Linux Mint c'è già) e si può installare in due modi.
+In tutti e due i casi il runtime GNOME arriva da Flathub la prima volta.
+
+- **Dall'archivio di daticloud.it**, firmato: le versioni nuove arrivano con gli aggiornamenti degli altri programmi o
+  con `flatpak update`.
+
+  ```bash
+  flatpak install https://flatpak.daticloud.it/cmdrack.flatpakref
+  ```
+
+- **Dal file `.flatpak`** della pagina delle release: si apre con il gestore dei programmi oppure con il comando qui
+  sotto. Non si aggiorna da solo: per una versione nuova si scarica e si apre il file nuovo.
+
+  ```bash
+  flatpak install ./CmdRack_0.1.3_x86_64.flatpak
+  ```
+
+**Questo Flatpak non è isolato dal computer.** Per eseguire i comandi salvati «su questo computer» ha il permesso
+`org.freedesktop.Flatpak`: può avviare qualsiasi programma con i tuoi permessi, fuori dalla sandbox, come fanno
+l'AppImage e il `.deb`. Vede anche i tuoi file, per le cartelle da sincronizzare. Se usi solo le macchine SSH e la
+sincronizzazione puoi togliergli il permesso di eseguire comandi; il resto continua a funzionare:
+
+```bash
+flatpak override --user --no-talk-name=org.freedesktop.Flatpak net.fribbynetwork.cmdrack
+```
+
+Per ridarglielo si usa lo stesso comando con `--talk-name` al posto di `--no-talk-name`. In tutti e due i casi CmdRack
+va chiuso e riaperto.
+
+Alcune cartelle il pacchetto non le vede e la sincronizzazione ne tiene conto:
+
+- `/tmp` e le cartelle di sistema sono le sue, separate da quelle del computer: CmdRack lo dice e si ferma;
+- per una cartella in `/var`, come `/var/www`, serve un permesso in più:
+  `flatpak override --user --filesystem=/var/www net.fribbynetwork.cmdrack`;
+- `~/.var/app` e `~/.local/share/flatpak` restano nascoste: sincronizzando la home CmdRack avvisa, non le invia e non le
+  cancella dalla macchina.
+
+Per passare dall'AppImage o dal `.deb` al Flatpak, a programma chiuso e prima di creare un archivio nuovo, copia il tuo
+`cmdrack.dat`:
+
+```bash
+mkdir -p ~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack
+cp -n ~/.local/share/cmdrack/cmdrack.dat ~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack/
+```
+
 ## Dove stanno i dati
 
 | Sistema | Dati |
 | --- | --- |
 | Windows | accanto al programma (`cmdrack.dat`, `finestra.json`, `EBWebView\`, `lavoro\`) |
 | Linux, macOS | `~/.local/share/cmdrack` e `~/Library/Application Support/CmdRack`; oppure accanto al programma se vicino c'è un file vuoto chiamato `portable` (per un AppImage: accanto al file `.AppImage`) |
+| Flatpak | `~/.var/app/net.fribbynetwork.cmdrack/data/cmdrack` |
 
 Tutto sta in `cmdrack.dat` (l'archivio). `lavoro` contiene gli script in esecuzione e si svuota a ogni avvio.
 
