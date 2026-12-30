@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod aggiorna;
+mod finestra;
 mod ssh;
 mod sync;
 mod vault;
@@ -679,7 +680,7 @@ fn main() {
             if modo_portatile() {
                 finestra = finestra.data_directory(cartella_dati_app().join(if cfg!(windows) { "" } else { "webview" }));
             }
-            finestra.build()?;
+            finestra::apri(finestra, cartella_dati_app())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

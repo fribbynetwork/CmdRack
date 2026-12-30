@@ -2,7 +2,8 @@
 'use strict';
 
 // Built-in quick-command packs. A machine enables the packs it needs (Machine → Quick commands).
-// Names are {it, en}; a plain string is used for both languages. {{name}} asks for a value before sending.
+// Names are {it, en}; a plain string is used for all languages. The other languages are in js/lingue/ (NOMI_COMANDI,
+// by English name). {{name}} asks for a value before sending.
 // `conferma: true` asks for confirmation (commands that restart, delete or change a lot).
 
 const PACCHETTI = (() => {
@@ -165,9 +166,12 @@ return [
 ];
 })();
 
+/** Nomi nelle altre lingue: NOMI_COMANDI.fr['Disk space']. Li riempiono i file di js/lingue/ */
+const NOMI_COMANDI = {};
+
 /** Nome (o testo) nella lingua scelta: una stringa vale per tutte le lingue */
 function nelLinguaggio(x) {
-  return typeof x === 'string' ? x : (x[lingua] ?? x.en);
+  return typeof x === 'string' ? x : (x[lingua] ?? NOMI_COMANDI[lingua]?.[x.en] ?? x.en);
 }
 
 /** Sistema, distribuzione e programmi rilevati sulla macchina → pacchetti da attivare.

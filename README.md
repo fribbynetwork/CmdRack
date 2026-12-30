@@ -28,8 +28,8 @@ commands you are tired of retyping in one place, protected by a password.
   your password with Argon2id). Nothing runs and nothing connects until the vault is open (not even the update check). Optional emergency PIN that
   wipes everything. Manual and automatic lock. The password is optional: if the whole disk is already encrypted you can
   choose “Continue without a password” (or remove it later in Settings) and the program opens straight away.
-- **Portable**: on Windows nothing is written outside the program folder. Light, dark and automatic theme; English and
-  Italian. The side panel can be resized by dragging its edge (double-click: default width).
+- **Portable**: on Windows nothing is written outside the program folder. Light, dark and automatic theme; Italian,
+  English, Spanish, French, German and Dutch. The side panel can be resized by dragging its edge (double-click: default width).
 - **Groups**: the groups of commands and machines can be reordered and some can stay closed until clicked, from the
   ⋮ menu beside each group name.
 
@@ -78,10 +78,13 @@ old one: the vault is kept. The check can be turned off in Settings, where there
 
 | System | Data |
 | --- | --- |
-| Windows | next to the program (`cmdrack.dat`, `EBWebView\`, `lavoro\`) |
+| Windows | next to the program (`cmdrack.dat`, `finestra.json`, `EBWebView\`, `lavoro\`) |
 | Linux, macOS | `~/.local/share/cmdrack` and `~/Library/Application Support/CmdRack`; or next to the program if an empty file named `portable` sits beside it (for an AppImage: beside the `.AppImage`) |
 
 Everything lives in `cmdrack.dat` (the vault). `lavoro` holds the scripts being run and is emptied at every start.
+
+`finestra.json` remembers the window: size, position and whether it was maximized. Delete it and the program opens with
+its initial size again. On Linux with Wayland the system decides the position.
 
 ## Platforms
 

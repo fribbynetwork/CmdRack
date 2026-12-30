@@ -602,7 +602,7 @@ function pulisciSchermo(r) {
 
 function secondi(ms) {
   const s = ms / 1000;
-  if (s < 60) return s.toFixed(1).replace('.', ',') + ' s';
+  if (s < 60) return (lingua === 'en' ? s.toFixed(1) : s.toFixed(1).replace('.', ',')) + ' s';
   const m = Math.floor(s / 60);
   return `${m} min ${Math.round(s - m * 60)} s`;
 }
@@ -722,7 +722,7 @@ function aggiornaStato() {
   const terminale = r.tipo === 'terminale';
   const durata = secondi((r.stato === 'in corso' ? Date.now() - r.inizio : r.durata) || 0);
   if (r.storica) {
-    testo.textContent = t('status.history', new Date(r.inizio).toLocaleString(lingua === 'it' ? 'it-IT' : 'en-GB'), durata, esitoTesto(r));
+    testo.textContent = t('status.history', new Date(r.inizio).toLocaleString(LINGUE[lingua]), durata, esitoTesto(r));
     testo.className = r.stato;
   } else if (r.stato === 'in corso') {
     const sv = statoVisivo(r);
@@ -823,7 +823,7 @@ async function avvia(c, daRilanciare = null) {
 /** Avvia un comando (sincronizzazione, script su una macchina o script locale) con l'id dato nella scheda r.
  *  Vale true se è partito: la fine arriva con l'evento «fine». Se non parte, l'errore è già scritto a schermo. */
 async function lanciaComando(r, c, m, id) {
-  const ora = new Date().toLocaleTimeString(lingua === 'it' ? 'it-IT' : 'en-GB');
+  const ora = new Date().toLocaleTimeString(LINGUE[lingua]);
   if (m && c.tipo === 'sync') {
     riga(r, `${c.cartella}  →  ${m.utente}@${m.host}:${c.remota}  ·  ${m.nome}  ·  ${ora}`, 'info');
     r.fase = 'connessione';
@@ -2004,7 +2004,7 @@ function apriCronologia() {
       el('span', { class: 'pallino ' + v.stato }),
       el('span', {}, v.nome),
       el('span', { class: 'durata' }, secondi(v.durata || 0)),
-      el('span', { class: 'quando' }, new Date(v.inizio).toLocaleString(lingua === 'it' ? 'it-IT' : 'en-GB'))));
+      el('span', { class: 'quando' }, new Date(v.inizio).toLocaleString(LINGUE[lingua]))));
   }
   $('#cronologia').showModal();
 }

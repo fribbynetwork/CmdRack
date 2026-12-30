@@ -31,7 +31,7 @@ posto le macchine SSH e i comandi che sei stanco di riscrivere, protetti da una 
   che cancella tutto. Blocco manuale e automatico. La password è facoltativa: se tutto il disco è già cifrato puoi
   scegliere «Continua senza password» (o toglierla più avanti dalle Impostazioni) e il programma si apre subito.
 - **Portatile**: su Windows non scrive niente fuori dalla cartella del programma. Tema chiaro, scuro o automatico;
-  italiano e inglese. La barra a sinistra si allarga trascinandone il bordo (doppio clic: larghezza di serie).
+  italiano, inglese, spagnolo, francese, tedesco e olandese. La barra a sinistra si allarga trascinandone il bordo (doppio clic: larghezza di serie).
 - **Gruppi**: i gruppi di comandi e di macchine si riordinano e alcuni possono restare chiusi finché non li clicchi,
   dal menu ⋮ accanto al nome del gruppo.
 
@@ -81,10 +81,13 @@ programma al posto del vecchio: l'archivio resta. Il controllo si spegne nelle I
 
 | Sistema | Dati |
 | --- | --- |
-| Windows | accanto al programma (`cmdrack.dat`, `EBWebView\`, `lavoro\`) |
+| Windows | accanto al programma (`cmdrack.dat`, `finestra.json`, `EBWebView\`, `lavoro\`) |
 | Linux, macOS | `~/.local/share/cmdrack` e `~/Library/Application Support/CmdRack`; oppure accanto al programma se vicino c'è un file vuoto chiamato `portable` (per un AppImage: accanto al file `.AppImage`) |
 
 Tutto sta in `cmdrack.dat` (l'archivio). `lavoro` contiene gli script in esecuzione e si svuota a ogni avvio.
+
+`finestra.json` ricorda com'era la finestra: misure, posizione e se era massimizzata. Cancellandolo, il programma si
+riapre con le misure di partenza. Su Linux con Wayland la posizione la decide il sistema.
 
 ## Sistemi
 

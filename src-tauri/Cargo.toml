@@ -1,6 +1,6 @@
 [package]
 name = "cmdrack"
-version = "0.1.1"
+version = "0.1.2"
 description = "CmdRack: SSH machines, a rack of saved and quick commands, an encrypted vault"
 license = "GPL-3.0-or-later"
 authors = ["fribbynetwork"]

@@ -4,6 +4,8 @@ src-tauri/gen/
 # Dati del programma, accanto all'eseguibile
 *.dat
 *.dat.tmp
+finestra.json
+finestra.json.tmp
 EBWebView/
 webview/
 lavoro/

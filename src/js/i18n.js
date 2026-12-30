@@ -759,12 +759,19 @@ const TESTI = {
   },
 };
 
+// Le lingue dell'interfaccia, con il formato di date e numeri. I testi delle altre stanno in js/lingue/
+const LINGUE = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', nl: 'nl-NL' };
 let lingua = 'en';
 
-/** Sceglie la lingua: «auto» segue quella del sistema, altrimenti «it» o «en» */
+/** «auto» segue la lingua del sistema; se il programma non ce l'ha, inglese */
+function sceltaLingua(impostata) {
+  if (LINGUE[impostata]) return impostata;
+  const sistema = (navigator.language || 'en').toLowerCase().split('-')[0];
+  return LINGUE[sistema] ? sistema : 'en';
+}
+
 function impostaLingua(scelta) {
-  const sistema = (navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en';
-  lingua = scelta === 'it' || scelta === 'en' ? scelta : sistema;
+  lingua = sceltaLingua(scelta);
   document.documentElement.lang = lingua;
   traduciPagina();
 }

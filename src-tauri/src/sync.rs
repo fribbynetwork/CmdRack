@@ -426,8 +426,7 @@ async fn lavora(
     }
     if opz.modo == "conferma" {
         msg(app, id, "sync_chiedi", &[]);
-        let risposta = risposte.recv().await.unwrap_or_default().trim().to_lowercase();
-        if !["s", "si", "sì", "y", "yes"].contains(&risposta.as_str()) {
+        if !conferma(&risposte.recv().await.unwrap_or_default()) {
             msg(app, id, "sync_annullato", &[]);
             return Ok(());
         }
@@ -523,4 +522,24 @@ pub async fn avvia(app: AppHandle, sessioni: Sessioni, id: String, m: Macchina, 
         let _ = app.emit("fine", Fine { id, codice: Some(codice), durata_ms: inizio.elapsed().as_millis() as u64 });
     });
     Ok(())
+}
+
+/// «Sì» in una delle lingue del programma (`sys.sync_chiedi` dice quale lettera scrivere). Tutto il resto è no
+fn conferma(risposta: &str) -> bool {
+    ["s", "si", "sì", "sí", "y", "yes", "o", "oui", "j", "ja"].contains(&risposta.trim().to_lowercase().as_str())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::conferma;
+
+    #[test]
+    fn risposte_alla_conferma() {
+        for si in ["s", " S\r\n", "Sì", "y", "yes", "o", "OUI", "j", "Ja"] {
+            assert!(conferma(si), "{si}");
+        }
+        for no in ["", " ", "n", "no", "non", "nein", "nee", "sss", "0"] {
+            assert!(!conferma(no), "{no}");
+        }
+    }
 }

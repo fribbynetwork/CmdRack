@@ -30,13 +30,14 @@ fn indirizzo(p: &Programma) -> String {
         .unwrap_or_else(|| format!("https://www.daticloud.it/checklast/{}", p.nome))
 }
 
-/// La pagina del programma su daticloud.it: italiana o inglese.
+/// La pagina del programma su daticloud.it, nella lingua dell'interfaccia (inglese se il sito non ce l'ha).
 pub fn pagina(p: &Programma, lingua: &str) -> String {
-    if lingua == "it" {
-        format!("https://www.daticloud.it/{}/", p.nome)
-    } else {
-        format!("https://en.daticloud.it/{}/", p.nome)
-    }
+    let sito = match lingua {
+        "it" => "www",
+        "es" | "fr" | "de" | "nl" => lingua,
+        _ => "en",
+    };
+    format!("https://{sito}.daticloud.it/{}/", p.nome)
 }
 
 /// Gli indirizzi che l'interfaccia può aprire, per nome: la finestra non ne passa mai uno suo.
@@ -145,6 +146,8 @@ mod tests {
         let p = Programma { nome: "cmdrack", agente: "CmdRack", variabile: "X", repo: "fribbynetwork/CmdRack" };
         assert_eq!(pagina(&p, "it"), "https://www.daticloud.it/cmdrack/");
         assert_eq!(pagina(&p, "en"), "https://en.daticloud.it/cmdrack/");
+        assert_eq!(pagina(&p, "de"), "https://de.daticloud.it/cmdrack/");
+        assert_eq!(pagina(&p, "altro.example/"), "https://en.daticloud.it/cmdrack/");
         assert_eq!(sito(&p, "licenza", "it").unwrap(), "https://github.com/fribbynetwork/CmdRack/blob/main/LICENSE");
         assert_eq!(sito(&p, "network", "en").unwrap(), "https://www.fribbynetwork.net/");
         assert!(sito(&p, "https://altro.example", "it").is_none());
