@@ -1704,8 +1704,9 @@ function messaggioImp(testo, tipo) {
 function adattaImpostazioniPassword() {
   const s = senzaPassword;
   for (const id of ['#i-vecchia', '#i-pin', '#i-blocco']) $(id).closest('label').hidden = s;
-  for (const id of ['#i-imposta-pin', '#i-togli-password', '#i-blocco-nota']) $(id).hidden = s;
-  $('#i-senza-nota').hidden = !s;
+  // Anche la casella vuota accanto alla password attuale, se no sposta i due campi della nuova
+  for (const id of ['#i-vecchia-vuoto', '#i-imposta-pin', '#i-togli-password', '#i-blocco-nota', '#i-backup-nota']) $(id).hidden = s;
+  for (const id of ['#i-senza-nota', '#i-backup-nota-senza']) $(id).hidden = !s;
   $('#i-cambia-password').textContent = t(s ? 'set.set_pw' : 'set.change_pw');
   $('#blocca-ora').hidden = s;
 }

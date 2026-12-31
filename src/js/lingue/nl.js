@@ -337,6 +337,7 @@ TESTI.nl = {
   'set.backup': 'Back-up',
   'set.backup_btn': 'Kopie van het archief opslaan…',
   'set.backup_note': 'De kopie blijft versleuteld met je wachtwoord.',
+  'set.backup_note_nopw': 'Zonder wachtwoord is de kopie niet beveiligd: wie het bestand heeft, kan het openen, inclusief de opgeslagen wachtwoorden en SSH-sleutels.',
   'set.saved': 'Opgeslagen',
   'about.title': 'Over',
   'about.license': 'Licentie GPL-3.0 of later',

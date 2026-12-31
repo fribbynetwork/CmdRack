@@ -337,6 +337,7 @@ TESTI.fr = {
   'set.backup': 'Sauvegarde',
   'set.backup_btn': 'Enregistrer une copie de l’archive…',
   'set.backup_note': 'La copie reste chiffrée avec votre mot de passe.',
+  'set.backup_note_nopw': 'Sans mot de passe, la copie n’est pas protégée : toute personne qui a le fichier peut l’ouvrir, y compris les mots de passe et les clés SSH enregistrés.',
   'set.saved': 'Enregistré',
   'about.title': 'À propos',
   'about.license': 'Licence GPL-3.0 ou ultérieure',

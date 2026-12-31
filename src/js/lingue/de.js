@@ -337,6 +337,7 @@ TESTI.de = {
   'set.backup': 'Sicherungskopie',
   'set.backup_btn': 'Kopie des Archivs speichern…',
   'set.backup_note': 'Die Kopie bleibt mit deinem Passwort verschlüsselt.',
+  'set.backup_note_nopw': 'Ohne Passwort ist die Kopie nicht geschützt: Wer die Datei hat, kann sie öffnen, einschließlich der gespeicherten Passwörter und SSH-Schlüssel.',
   'set.saved': 'Gespeichert',
   'about.title': 'Info',
   'about.license': 'Lizenz GPL-3.0 oder neuer',

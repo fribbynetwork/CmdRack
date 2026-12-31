@@ -337,6 +337,7 @@ TESTI.es = {
   'set.backup': 'Copia de seguridad',
   'set.backup_btn': 'Guardar una copia del almacén…',
   'set.backup_note': 'La copia sigue cifrada con tu contraseña.',
+  'set.backup_note_nopw': 'Sin contraseña, la copia no está protegida: quien tenga el archivo puede abrirla, incluidas las contraseñas y las claves SSH guardadas.',
   'set.saved': 'Guardado',
   'about.title': 'Acerca de',
   'about.license': 'Licencia GPL-3.0 o posterior',
